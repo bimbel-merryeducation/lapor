@@ -1,0 +1,2393 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generator Soal Profesional — LBB Merry Education</title>
+
+    <!-- Google Fonts: Inter (UI), Plus Jakarta Sans (Display), Merriweather (Classic Exam Serif) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Merriweather:ital,wght@0,400;0,700;1,400&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- KaTeX for crisp Mathematics & Science formulas -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+    <!-- Mammoth.js for extracting text from uploaded .docx kisi-kisi / sample files -->
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+                        serifExam: ['Merriweather', 'Georgia', 'serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef4ff',
+                            100: '#d9e6ff',
+                            200: '#bcd4ff',
+                            300: '#8eb8ff',
+                            400: '#5990ff',
+                            500: '#3168fc',
+                            600: '#1b47f1',
+                            700: '#1435de',
+                            800: '#172cb4',
+                            900: '#192a8e',
+                            950: '#141c56',
+                        },
+                        gold: {
+                            50: '#fffbeb',
+                            100: '#fef3c7',
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* =============================================================
+           CUSTOM SCROLLBAR & PAPER SHEET AESTHETICS
+           ============================================================= */
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Elegant A4 Paper Simulation on Screen */
+        .paper-sheet {
+            background: #ffffff;
+            width: 100%;
+            max-width: 210mm;
+            min-height: 297mm;
+            margin: 0 auto 2rem auto;
+            padding: 18mm 18mm 20mm 18mm;
+            box-shadow: 0 12px 38px -8px rgba(15, 23, 42, 0.14), 0 4px 12px -2px rgba(15, 23, 42, 0.06);
+            border: 1px solid #e2e8f0;
+            border-radius: 0.75rem;
+            color: #0f172a;
+            position: relative;
+        }
+
+        @media (max-width: 640px) {
+            .paper-sheet {
+                padding: 1.25rem;
+                min-height: auto;
+                border-radius: 0.75rem;
+            }
+        }
+
+        /* Double Letterhead Rule (Kop Resmi Indonesia & Internasional) */
+        .kop-divider {
+            border-top: 3px solid #192a8e;
+            border-bottom: 1px solid #192a8e;
+            height: 6px;
+            margin-top: 10px;
+            margin-bottom: 14px;
+        }
+
+        /* Font Switching for Exam Sheet */
+        .exam-font-serif {
+            font-family: 'Merriweather', Georgia, serif;
+            line-height: 1.72;
+        }
+        .exam-font-sans {
+            font-family: 'Inter', system-ui, sans-serif;
+            line-height: 1.62;
+        }
+
+        /* Direct Edit Mode Visual Indicator */
+        .editing-active .editable-field {
+            outline: 1.5px dashed #3168fc;
+            outline-offset: 3px;
+            border-radius: 4px;
+            background-color: rgba(238, 244, 255, 0.45);
+            transition: background-color 0.2s ease;
+        }
+        .editing-active .editable-field:focus {
+            outline: 2px solid #1b47f1;
+            background-color: #ffffff;
+        }
+
+        /* Essay Answer Lines */
+        .essay-lines {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            margin-top: 14px;
+            margin-bottom: 8px;
+        }
+        .essay-line {
+            border-bottom: 1px dotted #94a3b8;
+            height: 1px;
+            width: 100%;
+        }
+
+        /* Custom Scrollbar for Config Sidebar */
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* =============================================================
+           PRINT & PDF EXPORT RULES (STRICT PAGE BREAK FOR ANSWER KEY)
+           ============================================================= */
+        @page {
+            size: A4 portrait;
+            margin: 14mm 14mm 16mm 14mm;
+        }
+
+        @media print {
+            html, body {
+                background: #ffffff !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                color: #000000 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            /* Hide all UI chrome during print/PDF export */
+            .no-print {
+                display: none !important;
+            }
+
+            #app-shell, #main-layout, #preview-pane, #exam-container {
+                display: block !important;
+                width: 100% !important;
+                max-width: none !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                overflow: visible !important;
+                height: auto !important;
+                position: static !important;
+                background: #ffffff !important;
+            }
+
+            .paper-sheet {
+                box-shadow: none !important;
+                border: none !important;
+                border-radius: 0 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                max-width: none !important;
+                min-height: auto !important;
+                width: 100% !important;
+            }
+
+            /* Separate Answer Key strictly on a fresh page */
+            #answer-key-section {
+                break-before: page !important;
+                page-break-before: always !important;
+            }
+
+            /* Prevent awkward mid-question splits across PDF pages */
+            .question-card, .answer-item, .stimulus-box, .kisi-table tr {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+
+            /* Selective Print Modes */
+            body.print-mode-questions #answer-key-section {
+                display: none !important;
+            }
+            body.print-mode-answers #question-sheet-section {
+                display: none !important;
+            }
+            body.print-mode-answers #answer-key-section {
+                break-before: auto !important;
+                page-break-before: auto !important;
+            }
+
+            /* Remove edit outlines when printing */
+            .editable-field {
+                outline: none !important;
+                background: transparent !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- =============================================================
+         TOAST NOTIFICATION CONTAINER (REPLACES alert/confirm)
+         ============================================================= -->
+    <div id="toast-container" class="no-print fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+
+    <!-- =============================================================
+         TOP APPLICATION NAVBAR
+         ============================================================= -->
+    <header class="no-print sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+        <div class="max-w-[1600px] mx-auto px-3 sm:px-5 py-2.5 flex items-center justify-between gap-3">
+            <!-- Brand Identity -->
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-800 via-brand-700 to-brand-600 text-white flex items-center justify-center shadow-md shrink-0">
+                    <!-- Custom Emblem SVG -->
+                    <svg class="w-6 h-6" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M18 4L32 11L18 18L4 11L18 4Z" fill="#FBBF24"/>
+                        <path d="M8 14.5V23.5C8 26.2 12.5 28.5 18 28.5C23.5 28.5 28 26.2 28 23.5V14.5L18 19.5L8 14.5Z" fill="#FFFFFF" fill-opacity="0.95"/>
+                        <path d="M31 12.5V22" stroke="#FBBF24" stroke-width="2.2" stroke-linecap="round"/>
+                        <circle cx="31" cy="23.5" r="2" fill="#FBBF24"/>
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-display font-extrabold text-sm sm:text-base text-slate-900 truncate">LBB Merry Education</h1>
+                        <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-brand-50 text-brand-700 border border-brand-200">
+                            AI Exam Suite
+                        </span>
+                    </div>
+                    <p class="text-[11px] sm:text-xs text-slate-500 truncate">Generator Soal Multi-Jenjang, Multi-Kurikulum &amp; Adaptasi Kisi-Kisi</p>
+                </div>
+            </div>
+
+            <!-- Quick Actions (Desktop) -->
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="toggleEditMode()" id="btn-edit-mode"
+                        class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition shadow-sm">
+                    <svg class="w-4 h-4 text-brand-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z"/>
+                    </svg>
+                    <span class="hidden md:inline" id="btn-edit-label">Edit Teks Langsung</span>
+                </button>
+
+                <button type="button" onclick="printExam('all')"
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-brand-700 hover:bg-brand-800 text-white shadow-sm transition">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5z"/>
+                    </svg>
+                    <span>Cetak PDF Lengkap</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Tab Switcher (Only visible on < lg screens) -->
+        <div class="lg:hidden border-t border-slate-200 bg-slate-50 px-3 py-1.5 grid grid-cols-2 gap-2">
+            <button type="button" id="tab-btn-config" onclick="switchMobileTab('config')"
+                    class="py-2 rounded-lg text-xs font-bold bg-brand-700 text-white shadow-sm transition">
+                1. Pengaturan &amp; Upload
+            </button>
+            <button type="button" id="tab-btn-preview" onclick="switchMobileTab('preview')"
+                    class="py-2 rounded-lg text-xs font-bold bg-white text-slate-600 border border-slate-200 transition">
+                2. Pratinjau &amp; PDF
+            </button>
+        </div>
+    </header>
+
+    <!-- =============================================================
+         MAIN TWO-COLUMN WORKSPACE
+         ============================================================= -->
+    <div id="app-shell" class="flex-1 max-w-[1600px] w-full mx-auto">
+        <div id="main-layout" class="flex flex-col lg:flex-row min-h-[calc(100vh-64px)]">
+
+            <!-- =========================================================
+                 LEFT SIDEBAR: PEDAGOGICAL & DOCUMENT CONFIGURATION
+                 ========================================================= -->
+            <aside id="config-pane" class="no-print w-full lg:w-[440px] xl:w-[465px] shrink-0 bg-white border-r border-slate-200 lg:h-[calc(100vh-64px)] lg:sticky lg:top-[64px] flex flex-col">
+                <form id="exam-config-form" onsubmit="handleGenerateSubmit(event)" class="flex-1 overflow-y-auto custom-scroll p-4 sm:p-5 space-y-5">
+
+                    <!-- SECTION 1: IDENTITAS AKADEMIK & KURIKULUM -->
+                    <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 space-y-3.5">
+                        <div class="flex items-center justify-between">
+                            <h2 class="font-display font-bold text-sm text-slate-800 flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-lg bg-brand-100 text-brand-700 inline-flex items-center justify-center text-xs font-extrabold">1</span>
+                                Kurikulum, Jenjang &amp; Materi
+                            </h2>
+                        </div>
+
+                        <!-- Bahasa Output -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Bahasa Soal &amp; Pembahasan</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="language" value="id" checked class="peer sr-only" onchange="syncHeaderDefaults()">
+                                    <div class="px-3 py-2.5 text-center rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 peer-checked:border-brand-600 peer-checked:bg-brand-50 peer-checked:text-brand-800 peer-checked:ring-1 peer-checked:ring-brand-500 transition">
+                                        🇮🇩 Bahasa Indonesia
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="language" value="en" class="peer sr-only" onchange="syncHeaderDefaults()">
+                                    <div class="px-3 py-2.5 text-center rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 peer-checked:border-brand-600 peer-checked:bg-brand-50 peer-checked:text-brand-800 peer-checked:ring-1 peer-checked:ring-brand-500 transition">
+                                        🇬🇧 English (Bilingual/Int.)
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Kurikulum -->
+                        <div>
+                            <label for="curriculum" class="block text-xs font-semibold text-slate-700 mb-1.5">Standar Kurikulum</label>
+                            <select id="curriculum" class="w-full px-3 py-2.5 text-xs sm:text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none">
+                                <option value="Kurikulum Merdeka">Kurikulum Merdeka (CP, Profil Pelajar Pancasila &amp; AKM)</option>
+                                <option value="Kurikulum KBC">Kurikulum KBC (Kurikulum Berbasis Cinta / Kompetensi)</option>
+                                <option value="Kurikulum IB">Kurikulum IB (International Baccalaureate — PYP/MYP/DP)</option>
+                                <option value="Kurikulum Cambridge">Kurikulum Cambridge (Primary / Lower Sec / IGCSE / A-Level)</option>
+                                <option value="Kurikulum Internasional">Kurikulum Internasional (Global Standards / Common Core)</option>
+                            </select>
+                        </div>
+
+                        <!-- Multi-Grade: Jenjang & Kelas -->
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <label for="level" class="block text-xs font-semibold text-slate-700 mb-1.5">Jenjang</label>
+                                <select id="level" onchange="updateGradeOptions()" class="w-full px-3 py-2.5 text-xs sm:text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none">
+                                    <option value="SD / Primary">SD / Primary</option>
+                                    <option value="SMP / Lower Secondary" selected>SMP / Lower Secondary</option>
+                                    <option value="SMA / Upper Secondary">SMA / Upper Secondary</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="grade" class="block text-xs font-semibold text-slate-700 mb-1.5">Kelas / Grade</label>
+                                <select id="grade" class="w-full px-3 py-2.5 text-xs sm:text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none">
+                                    <!-- Dynamically filled by JS -->
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Mata Pelajaran -->
+                        <div>
+                            <label for="subject" class="block text-xs font-semibold text-slate-700 mb-1.5">Mata Pelajaran</label>
+                            <select id="subject" onchange="toggleCustomSubject()" class="w-full px-3 py-2.5 text-xs sm:text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none">
+                                <option value="Matematika / Mathematics">Matematika / Mathematics</option>
+                                <option value="IPA Terpadu / Science" selected>IPA Terpadu / Science</option>
+                                <option value="Bahasa Indonesia">Bahasa Indonesia</option>
+                                <option value="Bahasa Inggris / English">Bahasa Inggris / English</option>
+                                <option value="Fisika / Physics">Fisika / Physics</option>
+                                <option value="Kimia / Chemistry">Kimia / Chemistry</option>
+                                <option value="Biologi / Biology">Biologi / Biology</option>
+                                <option value="IPS / Social Studies">IPS / Social Studies</option>
+                                <option value="Ekonomi / Economics">Ekonomi / Economics</option>
+                                <option value="Geografi / Geography">Geografi / Geography</option>
+                                <option value="Sejarah / History">Sejarah / History</option>
+                                <option value="PPKn / Civics &amp; Global Perspectives">PPKn / Civics &amp; Global Perspectives</option>
+                                <option value="Informatika / Computer Science">Informatika / Computer Science</option>
+                                <option value="__custom__">+ Lainnya (Ketik Mata Pelajaran Sendiri)</option>
+                            </select>
+                            <input id="custom-subject" type="text" placeholder="Ketik nama mata pelajaran..." class="hidden mt-2 w-full px-3 py-2 text-xs sm:text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none">
+                        </div>
+
+                        <!-- Materi / Topik Spesifik -->
+                        <div>
+                            <label for="topic" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                                Topik / Materi Pembelajaran <span id="topic-required-star" class="text-rose-500">*</span>
+                            </label>
+                            <textarea id="topic" rows="2" placeholder="Contoh: Energi Terbarukan & Efisiensi Listrik Rumah Tangga (boleh dikosongkan jika mengunggah file kisi-kisi/contoh soal)..." class="w-full px-3 py-2.5 text-xs sm:text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none resize-none">Energi Terbarukan, Transformasi Energi, dan Efisiensi Daya Listrik</textarea>
+                        </div>
+
+                        <!-- Level Kognitif & Gaya Stimulus -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <div>
+                                <label for="difficulty" class="block text-xs font-semibold text-slate-700 mb-1.5">Level Kognitif</label>
+                                <select id="difficulty" class="w-full px-3 py-2.5 text-xs bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none">
+                                    <option value="Campuran Proporsional (LOTS, MOTS, HOTS)" selected>Proporsional (LOTS–HOTS)</option>
+                                    <option value="Dasar & Pemahaman (C1–C2 LOTS)">Dasar (C1–C2 LOTS)</option>
+                                    <option value="Aplikasi & Penalaran Menengah (C3 MOTS)">Menengah (C3 MOTS)</option>
+                                    <option value="Penalaran Tinggi & Pemecahan Masalah (C4–C6 HOTS)">Tinggi (C4–C6 HOTS)</option>
+                                    <option value="Olimpiade & Pengayaan Mendalam (Advanced)">Pengayaan / Olimpiade</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="stimulus-style" class="block text-xs font-semibold text-slate-700 mb-1.5">Gaya Stimulus</label>
+                                <select id="stimulus-style" class="w-full px-3 py-2.5 text-xs bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none">
+                                    <option value="Kontekstual Kehidupan Nyata & Tabel Data" selected>Kasus Nyata &amp; Tabel Data</option>
+                                    <option value="Artikel Ilmiah Populer & Studi Kasus">Artikel &amp; Studi Kasus</option>
+                                    <option value="Eksperimen Laboratorium & Analisis Grafik/Data">Eksperimen &amp; Data</option>
+                                    <option value="Literasi Sosial, Budaya & Nilai Kehidupan">Literasi Sosial &amp; Nilai</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SECTION 2: UPLOAD KISI-KISI / CONTOH SOAL & MODE ADAPTASI -->
+                    <div class="bg-brand-50/60 border border-brand-200/90 rounded-2xl p-4 space-y-3.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <h2 class="font-display font-bold text-sm text-slate-800 flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-lg bg-brand-600 text-white inline-flex items-center justify-center text-xs font-extrabold">2</span>
+                                Upload Kisi-Kisi / Contoh Soal
+                            </h2>
+                            <span class="text-[10.5px] font-semibold text-brand-700 bg-white px-2 py-0.5 rounded-full border border-brand-200">PDF / DOCX / Gambar</span>
+                        </div>
+
+                        <p class="text-[11px] text-slate-600 leading-relaxed">
+                            Unggah file kisi-kisi, matriks indikator, atau contoh soal sebelumnya. AI akan membaca berkas dan menyusun soal baru sesuai tipe file yang diunggah.
+                        </p>
+
+                        <!-- Drag & Drop / Click File Upload Zone -->
+                        <div id="ref-dropzone"
+                             ondragover="handleRefDragOver(event)"
+                             ondragleave="handleRefDragLeave(event)"
+                             ondrop="handleRefDrop(event)"
+                             onclick="document.getElementById('ref-file-input').click()"
+                             class="relative flex flex-col items-center justify-center gap-1.5 p-4 text-center bg-white border-2 border-dashed border-brand-300 hover:border-brand-500 hover:bg-brand-50/40 rounded-xl cursor-pointer transition">
+                            <div class="w-10 h-10 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center">
+                                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z"/>
+                                </svg>
+                            </div>
+                            <p class="text-xs font-bold text-slate-800">Klik atau seret file kisi-kisi / contoh soal ke sini</p>
+                            <p class="text-[10.5px] text-slate-500">Mendukung PDF, Word (.docx), Gambar (JPG/PNG/WebP), &amp; Teks (.txt/.csv) • Maks 10 MB</p>
+                            <input id="ref-file-input" type="file" accept=".pdf,.docx,.txt,.csv,.md,image/png,image/jpeg,image/webp" onchange="handleRefFileSelect(event)" class="hidden">
+                        </div>
+
+                        <!-- Uploaded File Preview Card (Hidden until file uploaded) -->
+                        <div id="ref-file-preview" class="hidden bg-white border border-emerald-300 rounded-xl p-3 flex items-center gap-3 shadow-sm">
+                            <div id="ref-file-thumb" class="w-11 h-11 rounded-lg bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-700 shrink-0 overflow-hidden font-bold text-[10px] uppercase">
+                                FILE
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <p id="ref-file-name" class="text-xs font-bold text-slate-900 truncate">kisi-kisi.pdf</p>
+                                <p id="ref-file-meta" class="text-[11px] text-emerald-700 font-medium truncate">Siap dianalisis AI</p>
+                            </div>
+                            <button type="button" onclick="clearReferenceFile()" title="Hapus file" class="w-8 h-8 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 transition font-bold text-xs">
+                                ✕
+                            </button>
+                        </div>
+
+                        <!-- Adaptation Mode Choice: Sesuai Tipe vs Setingkat Lebih Sulit -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1.5">
+                                Pilihan Tingkat Kesulitan dari Kisi-Kisi / Contoh Soal
+                            </label>
+                            <div class="grid grid-cols-1 gap-2">
+                                <label class="cursor-pointer block">
+                                    <input type="radio" name="ref-mode" value="match" checked class="peer sr-only" onchange="updateRefModeIndicator()">
+                                    <div class="p-3 rounded-xl border border-slate-200 bg-white peer-checked:border-brand-600 peer-checked:bg-brand-50/80 peer-checked:ring-1 peer-checked:ring-brand-500 transition flex items-start gap-2.5">
+                                        <span class="mt-0.5 w-4 h-4 rounded-full border-2 border-slate-300 flex items-center justify-center shrink-0 bg-white" id="radio-dot-match">
+                                            <span class="w-2 h-2 rounded-full bg-brand-600"></span>
+                                        </span>
+                                        <div>
+                                            <p class="text-xs font-bold text-slate-900 flex items-center flex-wrap gap-1.5">
+                                                Sesuai Tipe &amp; Level (Setara)
+                                                <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">Presisi</span>
+                                            </p>
+                                            <p class="text-[11px] text-slate-600 mt-0.5 leading-snug">
+                                                Mengikuti indikator, tipe soal, dan tingkat kesulitan persis seperti kisi-kisi/contoh soal yang diunggah (dengan variasi konteks &amp; angka baru).
+                                            </p>
+                                        </div>
+                                    </div>
+                                </label>
+
+                                <label class="cursor-pointer block">
+                                    <input type="radio" name="ref-mode" value="harder" class="peer sr-only" onchange="updateRefModeIndicator()">
+                                    <div class="p-3 rounded-xl border border-slate-200 bg-white peer-checked:border-amber-600 peer-checked:bg-amber-50/80 peer-checked:ring-1 peer-checked:ring-amber-500 transition flex items-start gap-2.5">
+                                        <span class="mt-0.5 w-4 h-4 rounded-full border-2 border-slate-300 flex items-center justify-center shrink-0 bg-white" id="radio-dot-harder">
+                                            <span class="w-2 h-2 rounded-full bg-amber-600 hidden"></span>
+                                        </span>
+                                        <div>
+                                            <p class="text-xs font-bold text-slate-900 flex items-center flex-wrap gap-1.5">
+                                                Sesuai Tipe, Setingkat Lebih Sulit
+                                                <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">+1 Level HOTS</span>
+                                            </p>
+                                            <p class="text-[11px] text-slate-600 mt-0.5 leading-snug">
+                                                Tetap setia pada kisi-kisi &amp; tipe soal file terunggah, tetapi tingkat kognitif dinaikkan +1 level (penalaran bertingkat, stimulus lebih kaya, pengecoh lebih tajam).
+                                            </p>
+                                        </div>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Option: Mirror exact question types from uploaded file -->
+                        <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-white/90 border border-brand-200/80 cursor-pointer">
+                            <input id="mirror-file-types" type="checkbox" onchange="toggleMirrorFileTypes()" class="mt-0.5 w-4 h-4 rounded text-brand-600 focus:ring-brand-500 border-slate-300">
+                            <span class="text-[11px] text-slate-700 leading-snug">
+                                <strong class="text-slate-900">Otomatis ikuti tipe soal persis dari file</strong><br>
+                                Jika dicentang saat ada file terunggah, AI akan mendeteksi tipe soal di dalam kisi-kisi/contoh soal secara otomatis (mengabaikan hitungan manual di bawah).
+                            </span>
+                        </label>
+                    </div>
+
+                    <!-- SECTION 3: KOMPOSISI TIPE SOAL -->
+                    <div id="question-composition-box" class="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 space-y-3 transition-opacity">
+                        <div class="flex items-center justify-between">
+                            <h2 class="font-display font-bold text-sm text-slate-800 flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-lg bg-brand-100 text-brand-700 inline-flex items-center justify-center text-xs font-extrabold">3</span>
+                                Komposisi Tipe Soal
+                            </h2>
+                            <span id="total-questions-badge" class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                                Total: 5 Soal
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <!-- Pilgan -->
+                            <div class="bg-white border border-slate-200 rounded-xl p-2.5">
+                                <label for="count-pilgan" class="block text-[11px] font-bold text-slate-700 mb-1">Pilihan Ganda</label>
+                                <div class="flex items-center justify-between gap-1">
+                                    <button type="button" onclick="adjustCount('count-pilgan', -1)" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">−</button>
+                                    <input id="count-pilgan" type="number" min="0" max="20" value="2" oninput="updateTotalQuestions()" class="w-12 text-center font-bold text-sm text-slate-900 outline-none">
+                                    <button type="button" onclick="adjustCount('count-pilgan', 1)" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">+</button>
+                                </div>
+                            </div>
+
+                            <!-- Pilgan Kompleks -->
+                            <div class="bg-white border border-slate-200 rounded-xl p-2.5">
+                                <label for="count-kompleks" class="block text-[11px] font-bold text-slate-700 mb-1">Pilgan Kompleks</label>
+                                <div class="flex items-center justify-between gap-1">
+                                    <button type="button" onclick="adjustCount('count-kompleks', -1)" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">−</button>
+                                    <input id="count-kompleks" type="number" min="0" max="15" value="1" oninput="updateTotalQuestions()" class="w-12 text-center font-bold text-sm text-slate-900 outline-none">
+                                    <button type="button" onclick="adjustCount('count-kompleks', 1)" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">+</button>
+                                </div>
+                            </div>
+
+                            <!-- Benar / Salah -->
+                            <div class="bg-white border border-slate-200 rounded-xl p-2.5">
+                                <label for="count-bs" class="block text-[11px] font-bold text-slate-700 mb-1">Benar / Salah</label>
+                                <div class="flex items-center justify-between gap-1">
+                                    <button type="button" onclick="adjustCount('count-bs', -1)" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">−</button>
+                                    <input id="count-bs" type="number" min="0" max="15" value="1" oninput="updateTotalQuestions()" class="w-12 text-center font-bold text-sm text-slate-900 outline-none">
+                                    <button type="button" onclick="adjustCount('count-bs', 1)" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">+</button>
+                                </div>
+                            </div>
+
+                            <!-- Uraian -->
+                            <div class="bg-white border border-slate-200 rounded-xl p-2.5">
+                                <label for="count-uraian" class="block text-[11px] font-bold text-slate-700 mb-1">Uraian / Esai</label>
+                                <div class="flex items-center justify-between gap-1">
+                                    <button type="button" onclick="adjustCount('count-uraian', -1)" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">−</button>
+                                    <input id="count-uraian" type="number" min="0" max="15" value="1" oninput="updateTotalQuestions()" class="w-12 text-center font-bold text-sm text-slate-900 outline-none">
+                                    <button type="button" onclick="adjustCount('count-uraian', 1)" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">+</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <p id="composition-hint" class="text-[11px] text-slate-500 italic">
+                            Tips: Untuk hasil stimulus yang sangat mendalam &amp; cepat, disarankan 4–12 soal per paket.
+                        </p>
+                    </div>
+
+                    <!-- SECTION 4: KOP SOAL LBB MERRY EDUCATION -->
+                    <details class="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 group" open>
+                        <summary class="font-display font-bold text-sm text-slate-800 flex items-center justify-between cursor-pointer list-none">
+                            <span class="flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-lg bg-brand-100 text-brand-700 inline-flex items-center justify-center text-xs font-extrabold">4</span>
+                                Kop Soal LBB Merry Education
+                            </span>
+                            <svg class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/>
+                            </svg>
+                        </summary>
+
+                        <div class="mt-3.5 space-y-2.5">
+                            <div>
+                                <label for="kop-org" class="block text-[11px] font-semibold text-slate-600 mb-1">Nama Lembaga</label>
+                                <input id="kop-org" type="text" value="LBB MERRY EDUCATION" oninput="renderExamDocument()" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none font-semibold">
+                            </div>
+                            <div>
+                                <label for="kop-tagline" class="block text-[11px] font-semibold text-slate-600 mb-1">Subjudul / Tagline Lembaga</label>
+                                <input id="kop-tagline" type="text" value="Lembaga Bimbingan Belajar Profesional • Nasional &amp; Internasional" oninput="renderExamDocument()" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none">
+                            </div>
+                            <div>
+                                <label for="kop-address" class="block text-[11px] font-semibold text-slate-600 mb-1">Alamat &amp; Kontak</label>
+                                <input id="kop-address" type="text" value="Jl. Pendidikan Cendekia No. 88, Surabaya • Telp/WA: 0812-3456-7890 • www.merryeducation.id" oninput="renderExamDocument()" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none">
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label for="kop-exam-name" class="block text-[11px] font-semibold text-slate-600 mb-1">Judul Asesmen</label>
+                                    <input id="kop-exam-name" type="text" value="EVALUASI FORMATIF &amp; LITERASI AKM" oninput="renderExamDocument()" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none">
+                                </div>
+                                <div>
+                                    <label for="kop-duration" class="block text-[11px] font-semibold text-slate-600 mb-1">Alokasi Waktu</label>
+                                    <input id="kop-duration" type="text" value="60 Menit" oninput="renderExamDocument()" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none">
+                                </div>
+                            </div>
+                            <div>
+                                <label for="kop-year" class="block text-[11px] font-semibold text-slate-600 mb-1">Tahun Ajaran / Semester</label>
+                                <input id="kop-year" type="text" value="Tahun Ajaran 2026/2027 • Semester Ganjil" oninput="renderExamDocument()" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none">
+                            </div>
+                            <!-- Custom Logo Upload -->
+                            <div class="pt-1 flex items-center justify-between gap-2">
+                                <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-[11px] font-semibold text-slate-700 cursor-pointer transition">
+                                    <svg class="w-3.5 h-3.5 text-brand-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/>
+                                    </svg>
+                                    <span>Unggah Logo Kustom</span>
+                                    <input id="logo-upload-input" type="file" accept="image/*" onchange="handleLogoUpload(event)" class="hidden">
+                                </label>
+                                <button type="button" id="btn-reset-logo" onclick="resetCustomLogo()" class="hidden text-[11px] font-semibold text-rose-600 hover:underline">
+                                    Reset Logo Bawaan
+                                </button>
+                            </div>
+                        </div>
+                    </details>
+
+                </form>
+
+                <!-- Sticky Generate Button at Bottom of Sidebar -->
+                <div class="p-4 border-t border-slate-200 bg-white">
+                    <button type="button" id="btn-generate" onclick="handleGenerateSubmit()"
+                            class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-brand-800 via-brand-700 to-brand-600 hover:from-brand-900 hover:to-brand-700 text-white font-display font-bold text-sm shadow-lg shadow-brand-600/25 flex items-center justify-center gap-2 transition active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z"/>
+                        </svg>
+                        <span id="btn-generate-text">Buat Soal &amp; Kunci Jawaban (AI)</span>
+                    </button>
+                </div>
+            </aside>
+
+            <!-- =========================================================
+                 RIGHT WORKSPACE: PRINTABLE A4 PREVIEW & EXPORT TOOLS
+                 ========================================================= -->
+            <main id="preview-pane" class="hidden lg:flex flex-1 flex-col min-w-0 bg-slate-200/70">
+
+                <!-- Preview Action Toolbar -->
+                <div class="no-print bg-white/90 backdrop-blur border-b border-slate-200 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 sticky top-[64px] z-20">
+                    <!-- Paper Typography Switch & Jump Links -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5 text-xs">
+                            <button type="button" id="font-btn-sans" onclick="setPaperFont('sans')" class="px-2.5 py-1 rounded-md font-semibold bg-white text-slate-900 shadow-sm transition">Modern</button>
+                            <button type="button" id="font-btn-serif" onclick="setPaperFont('serif')" class="px-2.5 py-1 rounded-md font-semibold text-slate-600 hover:text-slate-900 transition">Klasik Ujian</button>
+                        </div>
+                        <a href="#question-sheet-section" class="text-xs font-semibold text-slate-600 hover:text-brand-700 px-2 py-1 rounded-lg hover:bg-brand-50 transition">
+                            Halaman Soal
+                        </a>
+                        <a href="#answer-key-section" class="text-xs font-semibold text-slate-600 hover:text-brand-700 px-2 py-1 rounded-lg hover:bg-brand-50 transition">
+                            Halaman Kunci (Terpisah)
+                        </a>
+                    </div>
+
+                    <!-- Selective Print / Export Controls -->
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <button type="button" onclick="printExam('questions')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition">
+                            PDF Soal Saja
+                        </button>
+                        <button type="button" onclick="printExam('answers')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition">
+                            PDF Kunci Saja
+                        </button>
+                        <button type="button" onclick="exportToWord()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 border border-emerald-300 text-emerald-800 hover:bg-emerald-100 transition">
+                            Ekspor Word (.doc)
+                        </button>
+                        <button type="button" onclick="printExam('all')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-brand-700 hover:bg-brand-800 text-white shadow-sm transition">
+                            Cetak Lengkap (Pisah Hal.)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Loading Overlay Banner (Shown during AI Generation) -->
+                <div id="loading-overlay" class="no-print hidden p-6 sm:p-10">
+                    <div class="max-w-xl mx-auto bg-white rounded-2xl border border-brand-200 shadow-xl p-6 sm:p-8 text-center space-y-4">
+                        <div class="w-14 h-14 mx-auto rounded-2xl bg-brand-50 text-brand-700 flex items-center justify-center">
+                            <svg class="w-8 h-8 animate-spin" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="font-display font-bold text-base sm:text-lg text-slate-900">Menyusun Naskah Soal &amp; Kunci Jawaban...</h3>
+                            <p id="loading-step-text" class="text-xs sm:text-sm text-slate-600 mt-1">Menyelaraskan indikator pedagogis dengan kurikulum pilihan...</p>
+                        </div>
+                        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                            <div id="loading-progress-bar" class="h-full bg-gradient-to-r from-brand-600 to-amber-500 rounded-full transition-all duration-500" style="width: 18%"></div>
+                        </div>
+                        <p class="text-[11px] text-slate-400">Proses ini menyusun stimulus kontekstual, variasi soal AKM/HOTS, pembahasan lengkap, dan rubrik penilaian.</p>
+                    </div>
+                </div>
+
+                <!-- Printable A4 Document Container -->
+                <div id="exam-container" class="p-3 sm:p-6 lg:p-8 exam-font-sans">
+                    <!-- Rendered dynamically by renderExamDocument() -->
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- =============================================================
+         APPLICATION LOGIC (JAVASCRIPT)
+         ============================================================= -->
+    <script>
+        // =============================================================
+        // 1. GLOBAL STATE & GRADE CONFIGURATION
+        // =============================================================
+        const GRADE_MAP = {
+            "SD / Primary": [
+                "Kelas 1 / Grade 1",
+                "Kelas 2 / Grade 2",
+                "Kelas 3 / Grade 3",
+                "Kelas 4 / Grade 4",
+                "Kelas 5 / Grade 5",
+                "Kelas 6 / Grade 6"
+            ],
+            "SMP / Lower Secondary": [
+                "Kelas 7 / Grade 7",
+                "Kelas 8 / Grade 8",
+                "Kelas 9 / Grade 9"
+            ],
+            "SMA / Upper Secondary": [
+                "Kelas 10 / Grade 10",
+                "Kelas 11 / Grade 11",
+                "Kelas 12 / Grade 12"
+            ]
+        };
+
+        let customLogoDataUrl = null;
+        let currentPaperFont = 'sans';
+        let isEditMode = false;
+        let currentExamData = null;
+        let uploadedRefFile = null; // { name, sizeLabel, mimeType, kind: 'inline'|'text', base64Data, extractedText, previewUrl, extLabel }
+
+        // =============================================================
+        // 2. PRESET SAMPLE EXAM (SHOWN IMMEDIATELY ON LOAD)
+        // =============================================================
+        const SAMPLE_EXAM_DATA = {
+            language: "id",
+            curriculum: "Kurikulum Merdeka",
+            level: "SMP / Lower Secondary",
+            grade: "Kelas 8 / Grade 8",
+            subject: "IPA Terpadu / Science",
+            topic: "Energi Terbarukan, Transformasi Energi, dan Efisiensi Daya Listrik",
+            referenceInfo: null,
+            examTitle: "EVALUASI FORMATIF & LITERASI SAINS (AKM)",
+            curriculumNotes: "Selaras dengan Capaian Pembelajaran (CP) IPA Fase D Kurikulum Merdeka — Elemen Pemahaman IPA & Keterampilan Proses (Penalaran HOTS).",
+            generalInstructions: [
+                "Berdoalah terlebih dahulu sebelum mengerjakan soal evaluasi ini.",
+                "Bacalah setiap stimulus (wacana, studi kasus, dan tabel data) secara cermat sebelum menjawab pertanyaan.",
+                "Untuk soal Pilihan Ganda Kompleks, berilah tanda centang (✓) pada lebih dari satu jawaban yang benar.",
+                "Untuk soal Benar/Salah, berilah tanda centang (✓) pada kolom Benar atau Salah untuk setiap pernyataan.",
+                "Tuliskan langkah penyelesaian yang runtut dan jelas untuk soal Uraian."
+            ],
+            questions: [
+                {
+                    number: 1,
+                    type: "pilgan",
+                    cognitiveLevel: "C4 - Menganalisis (HOTS)",
+                    topicIndicator: "Menghitung konsumsi energi listrik harian dan membandingkan efisiensi perangkat rumah tangga berdasarkan data tabel.",
+                    maxScore: 15,
+                    stimulus: {
+                        title: "Audit Energi Listrik Rumah Pintar Keluarga Pak Budi",
+                        body: "Untuk menekan tagihan listrik bulanan sekaligus mendukung transisi energi bersih, keluarga Pak Budi melakukan pencatatan penggunaan empat peralatan listrik utama di rumahnya selama satu hari penuh. Tarif listrik golongan rumah tangga yang berlaku adalah Rp1.500,00 per kWh.",
+                        tableHeaders: ["Peralatan Listrik", "Daya (Watt)", "Jumlah Unit", "Durasi Pakai / Hari"],
+                        tableRows: [
+                            ["Lampu LED Hemat Energi", "12 W", "10 unit", "10 jam"],
+                            ["Pendingin Ruangan (AC Inverter)", "400 W", "1 unit", "8 jam"],
+                            ["Kulkas 2 Pintu", "125 W", "1 unit", "24 jam"],
+                            ["Mesin Cuci Otomatis", "350 W", "1 unit", "2 jam"]
+                        ],
+                        source: "Simulasi Audit Energi Rumah Tangga — LBB Merry Education"
+                    },
+                    questionText: "Berdasarkan tabel audit energi di atas, peralatan listrik manakah yang menyerap energi listrik terbesar dalam satu hari, dan berapakah biaya listrik hariannya khusus untuk peralatan tersebut?",
+                    options: [
+                        { label: "A", text: "Lampu LED Hemat Energi dengan biaya harian Rp1.800,00" },
+                        { label: "B", text: "Pendingin Ruangan (AC Inverter) dengan biaya harian Rp4.800,00" },
+                        { label: "C", text: "Kulkas 2 Pintu dengan biaya harian Rp4.500,00" },
+                        { label: "D", text: "Pendingin Ruangan (AC Inverter) dengan biaya harian Rp3.200,00" }
+                    ],
+                    statements: [],
+                    answerKey: "B",
+                    explanation: "Hitung energi harian tiap perangkat menggunakan rumus \\(E = P \\times t\\) (dalam Wh, lalu bagi 1.000 menjadi kWh):\n• Lampu LED: \\(12\\text{ W} \\times 10 \\times 10\\text{ jam} = 1.200\\text{ Wh} = 1{,}2\\text{ kWh}\\)\n• AC Inverter: \\(400\\text{ W} \\times 1 \\times 8\\text{ jam} = 3.200\\text{ Wh} = 3{,}2\\text{ kWh}\\)\n• Kulkas 2 Pintu: \\(125\\text{ W} \\times 1 \\times 24\\text{ jam} = 3.000\\text{ Wh} = 3{,}0\\text{ kWh}\\)\n• Mesin Cuci: \\(350\\text{ W} \\times 1 \\times 2\\text{ jam} = 700\\text{ Wh} = 0{,}7\\text{ kWh}\\)\nEnergi terbesar adalah AC Inverter (\\(3{,}2\\text{ kWh}\\)) dengan biaya harian \\(3{,}2 \\times \\text{Rp}1.500 = \\text{Rp}4.800,00\\).",
+                    scoringRubric: "Jawaban benar (B) = 15 poin; Jawaban salah / kosong = 0 poin."
+                },
+                {
+                    number: 2,
+                    type: "pilgan",
+                    cognitiveLevel: "C3 - Menerapkan (MOTS)",
+                    topicIndicator: "Mengidentifikasi urutan transformasi energi pada Pembangkit Listrik Tenaga Surya (PLTS) Atap.",
+                    maxScore: 15,
+                    stimulus: {
+                        title: "Pemasangan Panel Surya Fotovoltaik di Atap Sekolah",
+                        body: "SMP Nusantara memasang 20 panel surya berbahan silikon monokristalin di atap gedung untuk menyuplai listrik laboratorium komputer. Saat siang hari yang cerah, kelebihan daya disimpan ke dalam baterai litium agar tetap dapat menyalakan lampu koridor pada malam hari.",
+                        tableHeaders: [],
+                        tableRows: [],
+                        source: "Artikel Literasi Sains — Transisi Energi Bersih"
+                    },
+                    questionText: "Urutan perubahan bentuk energi yang paling tepat ketika panel surya mengisi baterai pada siang hari hingga menyalakan lampu koridor pada malam hari adalah ....",
+                    options: [
+                        { label: "A", text: "Energi panas → Energi kinetik → Energi listrik → Energi cahaya" },
+                        { label: "B", text: "Energi cahaya matahari → Energi listrik → Energi kimia → Energi listrik → Energi cahaya" },
+                        { label: "C", text: "Energi nuklir → Energi kimia → Energi mekanik → Energi cahaya" },
+                        { label: "D", text: "Energi cahaya matahari → Energi kimia → Energi kalor → Energi gerak" }
+                    ],
+                    statements: [],
+                    answerKey: "B",
+                    explanation: "Sel fotovoltaik langsung mengubah energi cahaya matahari (foton) menjadi energi listrik arus searah (DC). Saat disimpan di baterai, energi listrik diubah menjadi energi kimia. Pada malam hari, baterai melepas energi kimia kembali menjadi energi listrik untuk menyalakan lampu (energi cahaya).",
+                    scoringRubric: "Jawaban benar (B) = 15 poin; Jawaban salah / kosong = 0 poin."
+                },
+                {
+                    number: 3,
+                    type: "pilgan_kompleks",
+                    cognitiveLevel: "C4 - Menganalisis (HOTS)",
+                    topicIndicator: "Mengevaluasi faktor kelayakan dan keunggulan pengembangan pembangkit listrik energi terbarukan di wilayah kepulauan.",
+                    maxScore: 20,
+                    stimulus: {
+                        title: "Potensi Energi Hijau di Pulau Flores & Sumba",
+                        body: "Wilayah Nusa Tenggara Timur memiliki intensitas penyinaran matahari rata-rata mencapai 5,1 kWh/m² per hari dan kecepatan angin pesisir yang stabil antara 5–7 m/s. Di sisi lain, beberapa wilayah dataran tingginya memiliki aktivitas vulkanik aktif dengan cadangan uap panas bumi yang melimpah, tetapi pasokan batu bara lokal tidak tersedia sehingga biaya angkut bahan bakar fosil sangat mahal.",
+                        tableHeaders: [],
+                        tableRows: [],
+                        source: "Adaptasi Laporan Potensi EBT Indonesia"
+                    },
+                    questionText: "Berdasarkan informasi pada wacana tersebut, manakah strategi pengembangan energi yang PALING TEPAT diterapkan di wilayah tersebut? (Pilih lebih dari satu jawaban yang benar!)",
+                    options: [
+                        { label: "A", text: "Membangun Pembangkit Listrik Tenaga Surya (PLTS) terpusat maupun atap karena intensitas radiasi matahari tinggi." },
+                        { label: "B", text: "Mengembangkan Pembangkit Listrik Tenaga Panas Bumi (PLTP) di zona dataran tinggi vulkanik yang layak teknis." },
+                        { label: "C", text: "Memprioritaskan pembangunan PLTU Batu Bara baru agar biaya distribusi bahan bakar menjadi paling murah." },
+                        { label: "D", text: "Memanfaatkan turbin angin (PLTB) di area pesisir dengan kecepatan angin stabil untuk sistem kelistrikan hibrida." }
+                    ],
+                    statements: [],
+                    answerKey: "A, B, dan D",
+                    explanation: "• Pernyataan A BENAR: Radiasi matahari 5,1 kWh/m²/hari sangat ideal untuk PLTS.\n• Pernyataan B BENAR: Aktivitas vulkanik menyediakan cadangan panas bumi untuk PLTP.\n• Pernyataan C SALAH: Wacana menegaskan batu bara lokal tidak tersedia dan biaya angkut fosil sangat mahal.\n• Pernyataan D BENAR: Kecepatan angin pesisir 5–7 m/s mendukung PLTB dalam skema hibrida.",
+                    scoringRubric: "Memilih tepat 3 jawaban benar (A, B, D) tanpa opsi salah = 20 poin; Memilih 2 benar tanpa opsi salah = 12 poin; Memilih 1 benar tanpa opsi salah = 6 poin; Terdapat opsi salah = 0 poin."
+                },
+                {
+                    number: 4,
+                    type: "benar_salah",
+                    cognitiveLevel: "C5 - Mengevaluasi (HOTS)",
+                    topicIndicator: "Menilai kebenaran pernyataan ilmiah terkait efisiensi lampu dan konservasi energi berdasarkan data pengujian.",
+                    maxScore: 20,
+                    stimulus: {
+                        title: "Perbandingan Spesifikasi Tiga Jenis Lampu (Output Cahaya Setara ~800 Lumen)",
+                        body: "Tiga jenis lampu dengan tingkat keterangan cahaya (fluks luminus) yang setara dibandingkan berdasarkan daya listrik, suhu permukaan saat menyala, dan usia pakainya.",
+                        tableHeaders: ["Jenis Lampu", "Daya Listrik", "Persentase Energi Jadi Panas", "Estimasi Usia Pakai"],
+                        tableRows: [
+                            ["Lampu Pijar (Incandescent)", "60 Watt", "≈ 90%", "1.000 jam"],
+                            ["Lampu Neon Kompak (CFL)", "14 Watt", "≈ 70%", "8.000 jam"],
+                            ["Lampu LED", "9 Watt", "≈ 20%", "25.000 jam"]
+                        ],
+                        source: "Data Pengujian Efisiensi Pencahayaan Laboratorium Fisika"
+                    },
+                    questionText: "Tentukan apakah setiap pernyataan berikut BENAR atau SALAH berdasarkan tabel perbandingan spesifikasi lampu di atas!",
+                    options: [],
+                    statements: [
+                        {
+                            text: "Untuk menghasilkan tingkat keterangan ~800 lumen yang sama, lampu LED hanya membutuhkan 15% daya listrik dibandingkan lampu pijar.",
+                            isTrue: true
+                        },
+                        {
+                            text: "Sebagian besar energi listrik pada lampu pijar terbuang menjadi energi panas, sehingga efisiensinya paling rendah.",
+                            isTrue: true
+                        },
+                        {
+                            text: "Dalam pemakaian total 25.000 jam, sebuah rumah cukup membeli 2 buah lampu CFL agar menyala terus tanpa mengganti lagi.",
+                            isTrue: false
+                        }
+                    ],
+                    answerKey: "1. Benar | 2. Benar | 3. Salah",
+                    explanation: "1. BENAR: Perbandingan daya LED terhadap pijar adalah \\(\\frac{9}{60} \\times 100\\% = 15\\%\\).\n2. BENAR: Sekitar 90% energi listrik lampu pijar berubah menjadi panas (kalor), hanya ~10% yang menjadi cahaya tampak.\n3. SALAH: Usia 1 lampu CFL adalah 8.000 jam. Dua lampu CFL hanya bertahan \\(2 \\times 8.000 = 16.000\\) jam, sehingga belum mencukupi 25.000 jam (butuh minimal 4 buah lampu CFL).",
+                    scoringRubric: "Benar semua (3/3) = 20 poin; Benar 2/3 = 13 poin; Benar 1/3 = 6 poin; Benar 0 = 0 poin."
+                },
+                {
+                    number: 5,
+                    type: "uraian",
+                    cognitiveLevel: "C6 - Mencipta / Pemecahan Masalah (HOTS)",
+                    topicIndicator: "Menghitung penghematan biaya listrik bulanan dan merancang rekomendasi konservasi energi yang aplikatif.",
+                    maxScore: 30,
+                    stimulus: {
+                        title: "Program Penghematan Listrik di Ruang Belajar LBB",
+                        body: "Sebuah ruang belajar menggunakan 10 buah lampu pijar 60 Watt yang menyala rata-rata 5 jam setiap hari selama 30 hari dalam sebulan. Pengelola berencana mengganti seluruh lampu pijar tersebut dengan 10 buah lampu LED 10 Watt yang memiliki tingkat keterangan setara. Diketahui tarif listrik Rp1.500,00 per kWh.",
+                        tableHeaders: [],
+                        tableRows: [],
+                        source: "Studi Kasus Konservasi Energi — LBB Merry Education"
+                    },
+                    questionText: "a) Hitunglah selisih energi listrik (dalam kWh) dan besar penghematan biaya listrik (dalam Rupiah) dalam 1 bulan setelah penggantian lampu tersebut!\nb) Tuliskan dua (2) langkah praktis lainnya yang dapat diterapkan siswa di ruang belajar untuk meningkatkan efisiensi energi listrik!",
+                    options: [],
+                    statements: [],
+                    answerKey: "a) Selisih energi = 75 kWh/bulan; Penghematan biaya = Rp112.500,00/bulan.\nb) Contoh langkah praktis: (1) Mematikan AC/kipas angin dan mencabut charger saat kelas kosong; (2) Mengoptimalkan pencahayaan alami dari jendela pada siang hari dan mengatur suhu AC ideal 24–25°C.",
+                    explanation: "Langkah penyelesaian bagian (a):\n1. Energi lampu pijar (1 bulan): \\(E_1 = 10 \\times 60\\text{ W} \\times 5\\text{ jam} \\times 30\\text{ hari} = 90.000\\text{ Wh} = 90\\text{ kWh}\\).\n2. Energi lampu LED (1 bulan): \\(E_2 = 10 \\times 10\\text{ W} \\times 5\\text{ jam} \\times 30\\text{ hari} = 15.000\\text{ Wh} = 15\\text{ kWh}\\).\n3. Selisih penghematan energi: \\(\\Delta E = 90 - 15 = 75\\text{ kWh}\\).\n4. Penghematan biaya per bulan: \\(75\\text{ kWh} \\times \\text{Rp}1.500 = \\text{Rp}112.500,00\\).\nBagian (b) menilai kemampuan siswa memberikan solusi konservasi energi yang konkret dan relevan dengan konteks ruang belajar.",
+                    scoringRubric: "• Menghitung E1 (90 kWh) & E2 (15 kWh) dengan langkah benar = 12 poin\n• Menghitung selisih energi (75 kWh) & penghematan biaya (Rp112.500) tepat = 10 poin\n• Menyebutkan 2 langkah konservasi energi yang logis dan aplikatif = 8 poin (4 poin/langkah)\nTotal Skor Maksimal = 30 poin."
+                }
+            ]
+        };
+
+        // =============================================================
+        // 3. UI HELPERS & INTERACTIONS
+        // =============================================================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const colors = {
+                info: 'bg-slate-900 text-white border-slate-700',
+                success: 'bg-emerald-700 text-white border-emerald-600',
+                warning: 'bg-amber-600 text-white border-amber-500',
+                error: 'bg-rose-700 text-white border-rose-600'
+            };
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-lg text-xs sm:text-sm font-medium flex items-start justify-between gap-3 transition-all duration-300 ${colors[type] || colors.info}`;
+            toast.innerHTML = `
+                <span class="leading-snug">${escapeHtml(message)}</span>
+                <button type="button" onclick="this.parentElement.remove()" class="opacity-75 hover:opacity-100 font-bold leading-none text-base">&times;</button>
+            `;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-6px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 5200);
+        }
+
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function formatMultiline(str) {
+            return escapeHtml(str || '').replace(/\n/g, '<br>');
+        }
+
+        function switchMobileTab(tab) {
+            const configPane = document.getElementById('config-pane');
+            const previewPane = document.getElementById('preview-pane');
+            const btnConfig = document.getElementById('tab-btn-config');
+            const btnPreview = document.getElementById('tab-btn-preview');
+
+            if (tab === 'config') {
+                configPane.classList.remove('hidden');
+                previewPane.classList.add('hidden');
+                previewPane.classList.remove('flex');
+                btnConfig.className = 'py-2 rounded-lg text-xs font-bold bg-brand-700 text-white shadow-sm transition';
+                btnPreview.className = 'py-2 rounded-lg text-xs font-bold bg-white text-slate-600 border border-slate-200 transition';
+            } else {
+                configPane.classList.add('hidden');
+                previewPane.classList.remove('hidden');
+                previewPane.classList.add('flex');
+                btnPreview.className = 'py-2 rounded-lg text-xs font-bold bg-brand-700 text-white shadow-sm transition';
+                btnConfig.className = 'py-2 rounded-lg text-xs font-bold bg-white text-slate-600 border border-slate-200 transition';
+            }
+        }
+
+        function updateGradeOptions() {
+            const level = document.getElementById('level').value;
+            const gradeSelect = document.getElementById('grade');
+            const options = GRADE_MAP[level] || GRADE_MAP["SMP / Lower Secondary"];
+            gradeSelect.innerHTML = options.map((g, idx) =>
+                `<option value="${escapeHtml(g)}" ${level === "SMP / Lower Secondary" && idx === 1 ? 'selected' : ''}>${escapeHtml(g)}</option>`
+            ).join('');
+        }
+
+        function toggleCustomSubject() {
+            const sel = document.getElementById('subject').value;
+            const customInput = document.getElementById('custom-subject');
+            if (sel === '__custom__') {
+                customInput.classList.remove('hidden');
+                customInput.focus();
+            } else {
+                customInput.classList.add('hidden');
+            }
+        }
+
+        function getSelectedSubject() {
+            const sel = document.getElementById('subject').value;
+            if (sel === '__custom__') {
+                const custom = document.getElementById('custom-subject').value.trim();
+                return custom || 'Mata Pelajaran Umum';
+            }
+            return sel;
+        }
+
+        function getSelectedLanguage() {
+            const checked = document.querySelector('input[name="language"]:checked');
+            return checked ? checked.value : 'id';
+        }
+
+        function syncHeaderDefaults() {
+            const lang = getSelectedLanguage();
+            const examNameInput = document.getElementById('kop-exam-name');
+            const durationInput = document.getElementById('kop-duration');
+            const yearInput = document.getElementById('kop-year');
+
+            if (lang === 'en') {
+                if (examNameInput.value === 'EVALUASI FORMATIF & LITERASI AKM') {
+                    examNameInput.value = 'FORMATIVE ASSESSMENT & CRITICAL REASONING';
+                }
+                if (durationInput.value === '60 Menit') {
+                    durationInput.value = '60 Minutes';
+                }
+                if (yearInput.value.startsWith('Tahun Ajaran')) {
+                    yearInput.value = 'Academic Year 2026/2027 • Term 1';
+                }
+            } else {
+                if (examNameInput.value === 'FORMATIVE ASSESSMENT & CRITICAL REASONING') {
+                    examNameInput.value = 'EVALUASI FORMATIF & LITERASI AKM';
+                }
+                if (durationInput.value === '60 Minutes') {
+                    durationInput.value = '60 Menit';
+                }
+                if (yearInput.value.startsWith('Academic Year')) {
+                    yearInput.value = 'Tahun Ajaran 2026/2027 • Semester Ganjil';
+                }
+            }
+            renderExamDocument();
+        }
+
+        function adjustCount(inputId, delta) {
+            const input = document.getElementById(inputId);
+            const min = parseInt(input.min || '0', 10);
+            const max = parseInt(input.max || '20', 10);
+            let val = parseInt(input.value || '0', 10) + delta;
+            val = Math.max(min, Math.min(max, val));
+            input.value = val;
+            updateTotalQuestions();
+        }
+
+        function getQuestionCounts() {
+            const pilgan = Math.max(0, parseInt(document.getElementById('count-pilgan').value || '0', 10));
+            const kompleks = Math.max(0, parseInt(document.getElementById('count-kompleks').value || '0', 10));
+            const bs = Math.max(0, parseInt(document.getElementById('count-bs').value || '0', 10));
+            const uraian = Math.max(0, parseInt(document.getElementById('count-uraian').value || '0', 10));
+            return { pilgan, kompleks, bs, uraian, total: pilgan + kompleks + bs + uraian };
+        }
+
+        function updateTotalQuestions() {
+            const mirrorChecked = document.getElementById('mirror-file-types')?.checked && uploadedRefFile;
+            const badge = document.getElementById('total-questions-badge');
+
+            if (mirrorChecked) {
+                badge.textContent = 'Otomatis dari File';
+                badge.className = 'text-xs font-bold text-brand-700 bg-brand-50 border border-brand-200 px-2.5 py-0.5 rounded-full';
+                return;
+            }
+
+            const counts = getQuestionCounts();
+            badge.textContent = `Total: ${counts.total} Soal`;
+            if (counts.total === 0) {
+                badge.className = 'text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 px-2.5 py-0.5 rounded-full';
+            } else if (counts.total > 20) {
+                badge.className = 'text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full';
+            } else {
+                badge.className = 'text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full';
+            }
+        }
+
+        function toggleMirrorFileTypes() {
+            const mirrorChecked = document.getElementById('mirror-file-types').checked;
+            const compBox = document.getElementById('question-composition-box');
+            const hint = document.getElementById('composition-hint');
+
+            if (mirrorChecked && uploadedRefFile) {
+                compBox.classList.add('opacity-55');
+                hint.textContent = 'Mode Otomatis Aktif: AI akan menyesuaikan tipe & jumlah soal mengikuti kisi-kisi/contoh soal yang Anda unggah.';
+            } else {
+                compBox.classList.remove('opacity-55');
+                hint.textContent = 'Tips: Untuk hasil stimulus yang sangat mendalam & cepat, disarankan 4–12 soal per paket.';
+            }
+            updateTotalQuestions();
+        }
+
+        function updateRefModeIndicator() {
+            const mode = getReferenceMode();
+            const dotMatch = document.querySelector('#radio-dot-match span');
+            const dotHarder = document.querySelector('#radio-dot-harder span');
+            if (mode === 'harder') {
+                dotMatch?.classList.add('hidden');
+                dotHarder?.classList.remove('hidden');
+            } else {
+                dotMatch?.classList.remove('hidden');
+                dotHarder?.classList.add('hidden');
+            }
+        }
+
+        function handleLogoUpload(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            if (file.size > 2 * 1024 * 1024) {
+                showToast('Ukuran logo terlalu besar (maksimal 2 MB).', 'warning');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                customLogoDataUrl = e.target.result;
+                document.getElementById('btn-reset-logo').classList.remove('hidden');
+                renderExamDocument();
+                showToast('Logo kop soal berhasil diperbarui!', 'success');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function resetCustomLogo() {
+            customLogoDataUrl = null;
+            document.getElementById('logo-upload-input').value = '';
+            document.getElementById('btn-reset-logo').classList.add('hidden');
+            renderExamDocument();
+            showToast('Logo dikembalikan ke emblem resmi LBB Merry Education.', 'info');
+        }
+
+        // =============================================================
+        // 3B. REFERENCE FILE UPLOAD (KISI-KISI / CONTOH SOAL)
+        // =============================================================
+        function formatFileSize(bytes) {
+            if (bytes < 1024) return `${bytes} B`;
+            if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+            return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+        }
+
+        function handleRefDragOver(event) {
+            event.preventDefault();
+            event.stopPropagation();
+            const dz = document.getElementById('ref-dropzone');
+            dz.classList.add('border-brand-600', 'bg-brand-50');
+        }
+
+        function handleRefDragLeave(event) {
+            event.preventDefault();
+            event.stopPropagation();
+            const dz = document.getElementById('ref-dropzone');
+            dz.classList.remove('border-brand-600', 'bg-brand-50');
+        }
+
+        function handleRefDrop(event) {
+            event.preventDefault();
+            event.stopPropagation();
+            handleRefDragLeave(event);
+            const file = event.dataTransfer?.files?.[0];
+            if (file) processReferenceFile(file);
+        }
+
+        function handleRefFileSelect(event) {
+            const file = event.target.files?.[0];
+            if (file) processReferenceFile(file);
+        }
+
+        async function processReferenceFile(file) {
+            const MAX_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB limit for smooth multimodal upload
+            if (file.size > MAX_SIZE_BYTES) {
+                showToast('Ukuran file terlalu besar (maksimal 10 MB). Kompres file terlebih dahulu.', 'warning');
+                return;
+            }
+
+            const fileName = file.name || 'dokumen';
+            const ext = fileName.includes('.') ? fileName.split('.').pop().toLowerCase() : '';
+            const mime = file.type || '';
+
+            try {
+                // Case 1: Image files (PNG, JPG, WebP) -> Multimodal inlineData
+                if (mime.startsWith('image/') || ['png', 'jpg', 'jpeg', 'webp'].includes(ext)) {
+                    const dataUrl = await readFileAsDataUrl(file);
+                    const base64Data = dataUrl.split(',')[1];
+                    const resolvedMime = mime || (ext === 'png' ? 'image/png' : ext === 'webp' ? 'image/webp' : 'image/jpeg');
+                    uploadedRefFile = {
+                        name: fileName,
+                        sizeLabel: formatFileSize(file.size),
+                        mimeType: resolvedMime,
+                        kind: 'inline',
+                        base64Data,
+                        extractedText: '',
+                        previewUrl: dataUrl,
+                        extLabel: (ext || 'IMG').toUpperCase()
+                    };
+                    renderReferenceFilePreview('Gambar terbaca • Siap dianalisis visual oleh AI');
+                    toggleMirrorFileTypes();
+                    showToast(`Gambar "${fileName}" berhasil diunggah sebagai acuan soal.`, 'success');
+                    return;
+                }
+
+                // Case 2: PDF files -> Native PDF inlineData supported by Gemini
+                if (mime === 'application/pdf' || ext === 'pdf') {
+                    const dataUrl = await readFileAsDataUrl(file);
+                    const base64Data = dataUrl.split(',')[1];
+                    uploadedRefFile = {
+                        name: fileName,
+                        sizeLabel: formatFileSize(file.size),
+                        mimeType: 'application/pdf',
+                        kind: 'inline',
+                        base64Data,
+                        extractedText: '',
+                        previewUrl: null,
+                        extLabel: 'PDF'
+                    };
+                    renderReferenceFilePreview('Dokumen PDF • Siap dianalisis lengkap oleh AI');
+                    toggleMirrorFileTypes();
+                    showToast(`Dokumen PDF "${fileName}" berhasil diunggah sebagai kisi-kisi/contoh soal.`, 'success');
+                    return;
+                }
+
+                // Case 3: Word (.docx) -> Extract text using Mammoth.js
+                if (ext === 'docx' || mime === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') {
+                    if (typeof mammoth === 'undefined') {
+                        showToast('Modul pembaca Word sedang dimuat, silakan coba beberapa detik lagi.', 'warning');
+                        return;
+                    }
+                    const arrayBuffer = await readFileAsArrayBuffer(file);
+                    const result = await mammoth.extractRawText({ arrayBuffer });
+                    const text = (result.value || '').trim();
+                    if (!text) {
+                        showToast('File Word tidak memiliki teks yang dapat dibaca. Coba ekspor ke PDF atau unggah tangkapan layar.', 'warning');
+                        return;
+                    }
+                    uploadedRefFile = {
+                        name: fileName,
+                        sizeLabel: formatFileSize(file.size),
+                        mimeType: 'text/plain',
+                        kind: 'text',
+                        base64Data: '',
+                        extractedText: text,
+                        previewUrl: null,
+                        extLabel: 'DOCX'
+                    };
+                    renderReferenceFilePreview(`Word diekstrak (${text.length.toLocaleString('id-ID')} karakter) • Siap dianalisis`);
+                    toggleMirrorFileTypes();
+                    showToast(`File Word "${fileName}" berhasil dibaca sebagai acuan soal.`, 'success');
+                    return;
+                }
+
+                // Case 4: Plain Text / CSV / Markdown
+                if (mime.startsWith('text/') || ['txt', 'csv', 'md'].includes(ext)) {
+                    const text = (await readFileAsText(file)).trim();
+                    if (!text) {
+                        showToast('File teks kosong. Mohon pilih file yang berisi kisi-kisi atau contoh soal.', 'warning');
+                        return;
+                    }
+                    uploadedRefFile = {
+                        name: fileName,
+                        sizeLabel: formatFileSize(file.size),
+                        mimeType: 'text/plain',
+                        kind: 'text',
+                        base64Data: '',
+                        extractedText: text,
+                        previewUrl: null,
+                        extLabel: (ext || 'TXT').toUpperCase()
+                    };
+                    renderReferenceFilePreview(`Teks terbaca (${text.length.toLocaleString('id-ID')} karakter) • Siap dianalisis`);
+                    toggleMirrorFileTypes();
+                    showToast(`File teks "${fileName}" berhasil diunggah sebagai acuan soal.`, 'success');
+                    return;
+                }
+
+                showToast('Format file belum didukung. Gunakan PDF, Word (.docx), Gambar (JPG/PNG/WebP), atau TXT/CSV.', 'warning');
+            } catch (err) {
+                console.error('File processing error:', err);
+                showToast('Gagal membaca file yang diunggah. Pastikan file tidak rusak atau terproteksi kata sandi.', 'error');
+            }
+        }
+
+        function readFileAsDataUrl(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = () => reject(new Error('Gagal membaca file sebagai Data URL.'));
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function readFileAsArrayBuffer(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = () => reject(new Error('Gagal membaca file sebagai ArrayBuffer.'));
+                reader.readAsArrayBuffer(file);
+            });
+        }
+
+        function readFileAsText(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = () => reject(new Error('Gagal membaca file teks.'));
+                reader.readAsText(file);
+            });
+        }
+
+        function renderReferenceFilePreview(statusSubtitle) {
+            const previewCard = document.getElementById('ref-file-preview');
+            const thumb = document.getElementById('ref-file-thumb');
+            const nameEl = document.getElementById('ref-file-name');
+            const metaEl = document.getElementById('ref-file-meta');
+            const topicStar = document.getElementById('topic-required-star');
+
+            if (!uploadedRefFile) {
+                previewCard.classList.add('hidden');
+                if (topicStar) topicStar.classList.remove('hidden');
+                return;
+            }
+
+            previewCard.classList.remove('hidden');
+            if (topicStar) topicStar.classList.add('hidden');
+
+            nameEl.textContent = uploadedRefFile.name;
+            metaEl.textContent = `${uploadedRefFile.sizeLabel} • ${statusSubtitle}`;
+
+            if (uploadedRefFile.previewUrl) {
+                thumb.innerHTML = `<img src="${uploadedRefFile.previewUrl}" alt="Preview" class="w-full h-full object-cover">`;
+            } else {
+                thumb.textContent = uploadedRefFile.extLabel || 'FILE';
+            }
+        }
+
+        function clearReferenceFile() {
+            uploadedRefFile = null;
+            const input = document.getElementById('ref-file-input');
+            if (input) input.value = '';
+            renderReferenceFilePreview('');
+            toggleMirrorFileTypes();
+            showToast('File kisi-kisi/contoh soal dihapus.', 'info');
+        }
+
+        function getReferenceMode() {
+            const checked = document.querySelector('input[name="ref-mode"]:checked');
+            return checked ? checked.value : 'match';
+        }
+
+        function setPaperFont(mode) {
+            currentPaperFont = mode;
+            const container = document.getElementById('exam-container');
+            const btnSans = document.getElementById('font-btn-sans');
+            const btnSerif = document.getElementById('font-btn-serif');
+
+            if (mode === 'serif') {
+                container.classList.remove('exam-font-sans');
+                container.classList.add('exam-font-serif');
+                btnSerif.className = 'px-2.5 py-1 rounded-md font-semibold bg-white text-slate-900 shadow-sm transition';
+                btnSans.className = 'px-2.5 py-1 rounded-md font-semibold text-slate-600 hover:text-slate-900 transition';
+            } else {
+                container.classList.remove('exam-font-serif');
+                container.classList.add('exam-font-sans');
+                btnSans.className = 'px-2.5 py-1 rounded-md font-semibold bg-white text-slate-900 shadow-sm transition';
+                btnSerif.className = 'px-2.5 py-1 rounded-md font-semibold text-slate-600 hover:text-slate-900 transition';
+            }
+        }
+
+        function toggleEditMode() {
+            isEditMode = !isEditMode;
+            const container = document.getElementById('exam-container');
+            const btn = document.getElementById('btn-edit-mode');
+            const label = document.getElementById('btn-edit-label');
+
+            const editables = container.querySelectorAll('.editable-field');
+            editables.forEach(el => {
+                el.setAttribute('contenteditable', isEditMode ? 'true' : 'false');
+            });
+
+            if (isEditMode) {
+                container.classList.add('editing-active');
+                btn.classList.remove('bg-white', 'text-slate-700', 'border-slate-300');
+                btn.classList.add('bg-amber-50', 'text-amber-800', 'border-amber-400');
+                if (label) label.textContent = 'Selesai Edit';
+                showToast('Mode Edit Aktif: Klik teks soal atau kunci jawaban untuk menyunting langsung sebelum dicetak PDF.', 'info');
+            } else {
+                container.classList.remove('editing-active');
+                btn.classList.add('bg-white', 'text-slate-700', 'border-slate-300');
+                btn.classList.remove('bg-amber-50', 'text-amber-800', 'border-amber-400');
+                if (label) label.textContent = 'Edit Teks Langsung';
+                showToast('Perubahan teks disimpan pada pratinjau dokumen.', 'success');
+            }
+        }
+
+        // =============================================================
+        // 4. GEMINI API INTEGRATION (STRUCTURED JSON + MULTIMODAL + RETRY)
+        // =============================================================
+        function buildCurriculumPedagogyGuide(curriculum, lang) {
+            const guides = {
+                "Kurikulum Merdeka": "Terapkan pendekatan Capaian Pembelajaran (CP), literasi/numerasi model AKM (Asesmen Kompetensi Minimum), konteks Profil Pelajar Pancasila, dan stimulus nyata Indonesia maupun global.",
+                "Kurikulum KBC": "Terapkan pendekatan Kurikulum Berbasis Cinta (KBC) / Berbasis Kompetensi yang memadukan penguasaan kompetensi akademik mendalam dengan nilai empati, kepedulian lingkungan/sosial, karakter mulia, refleksi makna, dan kolaborasi.",
+                "Kurikulum IB": "Terapkan standar International Baccalaureate (IB PYP/MYP/DP): gunakan Inquiry-Based Learning, Global Contexts, ATL skills (critical thinking & transfer), command terms IB (Analyze, Evaluate, Discuss, Justify), dan rubrik kriteria yang terukur.",
+                "Kurikulum Cambridge": "Terapkan standar Cambridge Assessment International Education (Primary / Lower Secondary / IGCSE / A-Level): fokus pada Assessment Objectives (AO1 Knowledge, AO2 Handling Information & Problem Solving, AO3 Experimental/Analytical Skills), bahasa ilmiah presisi, dan mark scheme terstruktur.",
+                "Kurikulum Internasional": "Terapkan standar kurikulum internasional (Common Core / OECD PISA): fokus pada pemecahan masalah autentik lintas disiplin, literasi data/grafik, penalaran tingkat tinggi, dan komunikasi ilmiah."
+            };
+            const langNote = lang === 'en'
+                ? "SELURUH teks output (judul, petunjuk, stimulus, tabel, pertanyaan, opsi, pernyataan, kunci jawaban, pembahasan, dan rubrik) WAJIB ditulis dalam BAHASA INGGRIS akademik yang natural, jelas, dan profesional."
+                : "SELURUH teks output (judul, petunjuk, stimulus, tabel, pertanyaan, opsi, pernyataan, kunci jawaban, pembahasan, dan rubrik) WAJIB ditulis dalam BAHASA INDONESIA baku (EYD V) yang jelas, komunikatif, dan profesional.";
+            return `${guides[curriculum] || guides["Kurikulum Merdeka"]} ${langNote}`;
+        }
+
+        async function fetchWithExponentialBackoff(url, options, maxRetries = 5) {
+            const delays = [1000, 2000, 4000, 8000, 16000];
+            for (let attempt = 0; attempt <= maxRetries; attempt++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (response.ok) {
+                        return response;
+                    }
+                    // Retry only on rate-limit (429) or transient server errors (5xx)
+                    if ((response.status === 429 || response.status >= 500) && attempt < maxRetries) {
+                        await new Promise(res => setTimeout(res, delays[attempt]));
+                        continue;
+                    }
+                    const errorBody = await response.text();
+                    throw new Error(`HTTP ${response.status}: ${errorBody.slice(0, 220)}`);
+                } catch (err) {
+                    if (attempt < maxRetries && (err.name === 'TypeError' || String(err.message).includes('Failed to fetch'))) {
+                        await new Promise(res => setTimeout(res, delays[attempt]));
+                        continue;
+                    }
+                    throw err;
+                }
+            }
+        }
+
+        async function handleGenerateSubmit(event) {
+            if (event) event.preventDefault();
+
+            const mirrorFileTypes = Boolean(document.getElementById('mirror-file-types')?.checked && uploadedRefFile);
+            const counts = getQuestionCounts();
+
+            if (!mirrorFileTypes) {
+                if (counts.total <= 0) {
+                    showToast('Pilih minimal 1 soal pada bagian Komposisi Tipe Soal.', 'warning');
+                    return;
+                }
+                if (counts.total > 25) {
+                    showToast('Maksimal 25 soal per sekali generate agar kualitas stimulus tetap optimal.', 'warning');
+                    return;
+                }
+            }
+
+            const topic = document.getElementById('topic').value.trim();
+            if (!topic && !uploadedRefFile) {
+                showToast('Mohon isi Topik / Materi Pembelajaran atau unggah file Kisi-Kisi / Contoh Soal.', 'warning');
+                return;
+            }
+
+            const lang = getSelectedLanguage();
+            const curriculum = document.getElementById('curriculum').value;
+            const level = document.getElementById('level').value;
+            const grade = document.getElementById('grade').value;
+            const subject = getSelectedSubject();
+            const difficulty = document.getElementById('difficulty').value;
+            const stimulusStyle = document.getElementById('stimulus-style').value;
+            const refMode = getReferenceMode();
+
+            // Update UI to loading state
+            setLoadingState(
+                true,
+                uploadedRefFile
+                    ? `Membaca & menganalisis file "${uploadedRefFile.name}"...`
+                    : 'Menghubungkan ke AI Guru Profesional...'
+            );
+            if (window.innerWidth < 1024) {
+                switchMobileTab('preview');
+            }
+
+            // Build specialized instructions when a Kisi-Kisi or Sample Question file is uploaded
+            let referenceSystemRule = '';
+            let referenceUserSection = '';
+            if (uploadedRefFile) {
+                if (refMode === 'harder') {
+                    referenceSystemRule = `
+8. ATURAN KHUSUS FILE KISI-KISI / CONTOH SOAL (MODE: SESUAI TIPE, SETINGKAT LEBIH SULIT / +1 LEVEL):
+   - Pelajari secara menyeluruh file kisi-kisi atau contoh soal yang dilampirkan (baik berupa PDF, gambar, maupun teks hasil ekstraksi).
+   - PERTAHANKAN ruang lingkup materi, indikator kompetensi, struktur, dan tipe soal yang sesuai dengan file yang diunggah.
+   - NAIKKAN tingkat kesulitannya TEPAT SATU TINGKAT (+1 Level Kognitif Taksonomi Bloom / HOTS) dibanding kisi-kisi atau contoh soal asli:
+     * Jika acuan berada di level mengingat/memahami (C1–C2), naikkan menjadi menerapkan/menganalisis (C3–C4).
+     * Jika acuan berada di level menerapkan (C3), naikkan menjadi menganalisis/mengevaluasi (C4–C5) dengan penalaran bertingkat (multi-step), stimulus data/kasus lebih kompleks, dan pengecoh yang lebih logis.
+     * Jika acuan sudah C4–C5, naikkan menjadi evaluasi mendalam/sintesis/pemecahan masalah non-rutin (C5–C6).
+   - JANGAN menyalin mentah soal dari file; buatlah soal baru yang orisinal, terverifikasi akurat, namun terasa jelas berakar pada kisi-kisi/contoh soal terunggah dengan tantangan setingkat lebih tinggi.
+   - Sebutkan secara eksplisit pada "curriculumNotes" dan "topicIndicator" keterkaitan setiap soal dengan kisi-kisi/file terunggah serta peningkatan level (+1 tingkat lebih sulit).`;
+                } else {
+                    referenceSystemRule = `
+8. ATURAN KHUSUS FILE KISI-KISI / CONTOH SOAL (MODE: SESUAI TIPE & LEVEL / SETARA):
+   - Pelajari secara menyeluruh file kisi-kisi atau contoh soal yang dilampirkan (baik berupa PDF, gambar, maupun teks hasil ekstraksi).
+   - PASTIKAN setiap butir soal yang dihasilkan selaras ketat dengan indikator, kompetensi dasar/CP, tipe soal, pola pertanyaan, dan tingkat kesulitan pada file yang diunggah.
+   - Jika yang diunggah adalah contoh soal, buatlah soal baru yang EKUIVALEN (setara tingkat kesulitan, konsep, dan formatnya) dengan mengganti konteks stimulus, angka, atau data sehingga siap dipakai sebagai paket latihan/ujian baru tanpa menyalin mentah.
+   - Jika yang diunggah adalah tabel kisi-kisi, petakan soal-soal yang dihasilkan agar memenuhi indikator-indikator penting dalam kisi-kisi tersebut secara akurat.
+   - Sebutkan secara eksplisit pada "curriculumNotes" dan "topicIndicator" nomor/indikator dari file yang menjadi acuan tiap soal.`;
+                }
+
+                const modeLabelText = refMode === 'harder'
+                    ? 'SESUAI TIPE & KISI-KISI, TETAPI SETINGKAT LEBIH SULIT (+1 LEVEL KOGNITIF / HOTS)'
+                    : 'SESUAI TIPE, INDIKATOR, & TINGKAT KESULITAN FILE YANG DIUNGGAH (SETARA / PRESISI)';
+
+                referenceUserSection = `
+
+ACUAN FILE KISI-KISI / CONTOH SOAL YANG DIUNGGAH:
+- Nama File: ${uploadedRefFile.name} (${uploadedRefFile.extLabel})
+- Mode Adaptasi Pilihan Guru: ${modeLabelText}
+- Instruksi Wajib: Pastikan soal yang dibuat benar-benar mencerminkan isi, materi, dan tipe dari file terlampir sesuai mode adaptasi di atas.${
+                    uploadedRefFile.kind === 'text'
+                        ? `\n\n<ISI_FILE_KISI_KISI_ATAU_CONTOH_SOAL>\n${uploadedRefFile.extractedText.slice(0, 40000)}\n</ISI_FILE_KISI_KISI_ATAU_CONTOH_SOAL>`
+                        : '\n- File dilampirkan langsung sebagai data dokumen/gambar pada pesan ini. Bacalah seluruh teks, tabel, rumus, dan struktur di dalam lampiran dengan sangat teliti.'
+                }`;
+            }
+
+            const systemPrompt = `Anda adalah seorang Guru Profesional senior, penulis soal bersertifikat nasional & internasional (Kurikulum Merdeka, KBC, IB, Cambridge), sekaligus spesialis evaluasi pembelajaran untuk lembaga bimbingan belajar unggulan "LBB Merry Education".
+Tugas Anda adalah membuat naskah soal evaluasi lengkap dengan stimulus bermutu tinggi serta kunci jawaban dan pembahasan yang sangat akurat, terverifikasi secara logis dan matematis.
+
+ATURAN PEDAGOGIS & FORMAT WAJIB:
+1. ${buildCurriculumPedagogyGuide(curriculum, lang)}
+2. Setiap soal WAJIB memiliki objek "stimulus" yang kontekstual, menarik, akurat secara faktual, dan benar-benar digunakan untuk menjawab soal (bukan sekadar pajangan).
+3. Apabila materi cocok dengan data kuantitatif/perbandingan, isi "tableHeaders" dan "tableRows" pada stimulus agar siswa menganalisis tabel nyata. Jika stimulus berupa teks wacana/kasus saja, kosongkan array "tableHeaders": [] dan "tableRows": [].
+4. Rincian tipe soal:
+   - "pilgan": Pilihan Ganda tunggal. Berikan 4 opsi (A, B, C, D) untuk SD/SMP atau 5 opsi (A, B, C, D, E) untuk SMA. "statements" kosong []. "answerKey" berisi huruf jawaban benar saja, misal "B".
+   - "pilgan_kompleks": Pilihan Ganda Kompleks (AKM). Berikan 4 atau 5 opsi (A–D/E) dengan 2 atau 3 jawaban yang benar. "statements" kosong []. "answerKey" sebutkan semua huruf jawaban benar, misal "A, C, dan D" (atau "A, C, and D").
+   - "benar_salah": Soal Evaluasi Pernyataan Benar/Salah berbentuk tabel matriks. "options" kosong []. Isi "statements" dengan TEPAT 3 pernyataan yang menguji pemahaman mendalam atas stimulus (campuran true dan false). "answerKey" rangkum misal "1. Benar | 2. Salah | 3. Benar" (atau "1. True | 2. False | 3. True").
+   - "uraian": Soal esai/uraian analitis atau pemecahan masalah. "options" kosong [], "statements" kosong []. "answerKey" berisi jawaban model lengkap dan terstruktur. "scoringRubric" wajib berisi rincian pembobotan poin yang jumlahnya tepat sama dengan "maxScore".
+5. Pastikan total "maxScore" seluruh soal dijumlahkan secara proporsional menjadi tepat 100 poin.
+6. NOTASI MATEMATIKA/SAINS: Jika menulis rumus matematika, pecahan, pangkat, atau senyawa kimia, gunakan delimiter LaTeX \\( ... \\) untuk inline (contoh: \\(x^2 + 3x - 4 = 0\\), \\(\\frac{1}{2}\\), \\(H_2O\\)). JANGAN gunakan tanda dolar ($) untuk rumus agar tidak bentrok dengan mata uang.
+7. Verifikasi ulang seluruh hitungan matematika/sains sebelum menyusun "answerKey" dan "explanation". Pastikan tidak ada soal ambigu atau kunci jawaban yang keliru.${referenceSystemRule}`;
+
+            const compositionInstruction = mirrorFileTypes
+                ? `KOMPOSISI TIPE & JUMLAH SOAL (MODE OTOMATIS DARI FILE):
+Deteksi tipe soal dan jumlah butir soal yang tercantum di dalam file kisi-kisi/contoh soal yang diunggah (maksimal 15 soal jika file sangat panjang, prioritaskan perwakilan lengkap tiap indikator). Petakan setiap tipe soal ke salah satu dari 4 enum berikut: "pilgan", "pilgan_kompleks", "benar_salah", atau "uraian" yang paling sesuai dengan file aslinya.`
+                : `KOMPOSISI JUMLAH SOAL YANG HARUS DIBUAT SECARA BERURUTAN (TOTAL ${counts.total} SOAL):
+- Pilihan Ganda ("pilgan"): ${counts.pilgan} soal
+- Pilihan Ganda Kompleks ("pilgan_kompleks"): ${counts.kompleks} soal
+- Benar / Salah ("benar_salah"): ${counts.bs} soal
+- Uraian ("uraian"): ${counts.uraian} soal`;
+
+            const userPrompt = `Buatkan paket soal resmi untuk LBB Merry Education dengan spesifikasi berikut:
+- Bahasa Output: ${lang === 'en' ? 'English (Bahasa Inggris)' : 'Bahasa Indonesia'}
+- Kurikulum: ${curriculum}
+- Jenjang & Kelas: ${level} — ${grade}
+- Mata Pelajaran: ${subject}
+- Topik / Materi: ${topic || '(Ambil sepenuhnya dari file kisi-kisi / contoh soal yang diunggah)'}
+- Tingkat Kognitif / Kesulitan: ${difficulty}
+- Gaya Stimulus: ${stimulusStyle}${referenceUserSection}
+
+${compositionInstruction}
+
+Susun nomor soal secara berurutan mulai dari 1. Pastikan setiap soal punya stimulus yang kaya, relevan, dan kunci jawaban + pembahasan lengkap serta pedoman penskoran.`;
+
+            const responseSchema = {
+                type: "OBJECT",
+                properties: {
+                    examTitle: { type: "STRING" },
+                    curriculumNotes: { type: "STRING" },
+                    generalInstructions: {
+                        type: "ARRAY",
+                        items: { type: "STRING" }
+                    },
+                    questions: {
+                        type: "ARRAY",
+                        items: {
+                            type: "OBJECT",
+                            properties: {
+                                number: { type: "INTEGER" },
+                                type: {
+                                    type: "STRING",
+                                    enum: ["pilgan", "pilgan_kompleks", "benar_salah", "uraian"]
+                                },
+                                cognitiveLevel: { type: "STRING" },
+                                topicIndicator: { type: "STRING" },
+                                maxScore: { type: "INTEGER" },
+                                stimulus: {
+                                    type: "OBJECT",
+                                    properties: {
+                                        title: { type: "STRING" },
+                                        body: { type: "STRING" },
+                                        tableHeaders: {
+                                            type: "ARRAY",
+                                            items: { type: "STRING" }
+                                        },
+                                        tableRows: {
+                                            type: "ARRAY",
+                                            items: {
+                                                type: "ARRAY",
+                                                items: { type: "STRING" }
+                                            }
+                                        },
+                                        source: { type: "STRING" }
+                                    },
+                                    required: ["title", "body", "tableHeaders", "tableRows", "source"]
+                                },
+                                questionText: { type: "STRING" },
+                                options: {
+                                    type: "ARRAY",
+                                    items: {
+                                        type: "OBJECT",
+                                        properties: {
+                                            label: { type: "STRING" },
+                                            text: { type: "STRING" }
+                                        },
+                                        required: ["label", "text"]
+                                    }
+                                },
+                                statements: {
+                                    type: "ARRAY",
+                                    items: {
+                                        type: "OBJECT",
+                                        properties: {
+                                            text: { type: "STRING" },
+                                            isTrue: { type: "BOOLEAN" }
+                                        },
+                                        required: ["text", "isTrue"]
+                                    }
+                                },
+                                answerKey: { type: "STRING" },
+                                explanation: { type: "STRING" },
+                                scoringRubric: { type: "STRING" }
+                            },
+                            required: [
+                                "number", "type", "cognitiveLevel", "topicIndicator",
+                                "maxScore", "stimulus", "questionText", "options",
+                                "statements", "answerKey", "explanation", "scoringRubric"
+                            ]
+                        }
+                    }
+                },
+                required: ["examTitle", "curriculumNotes", "generalInstructions", "questions"]
+            };
+
+            // Build multimodal parts: always include prompt text, plus inlineData when PDF/Image is uploaded
+            const userParts = [{ text: userPrompt }];
+            if (uploadedRefFile && uploadedRefFile.kind === 'inline' && uploadedRefFile.base64Data) {
+                userParts.push({
+                    inlineData: {
+                        mimeType: uploadedRefFile.mimeType,
+                        data: uploadedRefFile.base64Data
+                    }
+                });
+            }
+
+            const payload = {
+                contents: [{ role: "user", parts: userParts }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: responseSchema,
+                    temperature: 0.65
+                }
+            };
+
+            // Animated progress steps for reassuring UX
+            const progressSteps = uploadedRefFile
+                ? [
+                    { pct: 35, msg: `Mengekstrak indikator & pola soal dari "${uploadedRefFile.name}"...` },
+                    { pct: 62, msg: refMode === 'harder' ? 'Menaikkan level kognitif (+1 tingkat lebih sulit) & merancang stimulus...' : 'Menyusun soal baru setara tipe & kisi-kisi terunggah...' },
+                    { pct: 85, msg: 'Memverifikasi kunci jawaban, pembahasan rinci, dan rubrik penilaian...' }
+                ]
+                : [
+                    { pct: 35, msg: `Menyelaraskan indikator dengan ${curriculum}...` },
+                    { pct: 60, msg: 'Merancang stimulus kontekstual, data tabel, dan butir soal...' },
+                    { pct: 82, msg: 'Menyusun kunci jawaban, pembahasan rinci, dan rubrik penilaian...' }
+                ];
+            let stepIdx = 0;
+            const progressTimer = setInterval(() => {
+                if (stepIdx < progressSteps.length) {
+                    updateLoadingProgress(progressSteps[stepIdx].pct, progressSteps[stepIdx].msg);
+                    stepIdx++;
+                }
+            }, 2600);
+
+            try {
+                const apiKey = ""; // Provided automatically by runtime environment
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+                const response = await fetchWithExponentialBackoff(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                if (!rawText) {
+                    throw new Error('Respons AI kosong atau tidak sesuai format.');
+                }
+
+                const parsed = JSON.parse(rawText);
+                if (!Array.isArray(parsed.questions) || parsed.questions.length === 0) {
+                    throw new Error('Daftar soal tidak ditemukan dalam respons AI.');
+                }
+
+                // Renumber sequentially just in case
+                parsed.questions.forEach((q, idx) => { q.number = idx + 1; });
+
+                // Update Kop Exam Title if user kept default
+                if (parsed.examTitle) {
+                    document.getElementById('kop-exam-name').value = parsed.examTitle.toUpperCase();
+                }
+
+                currentExamData = {
+                    language: lang,
+                    curriculum,
+                    level,
+                    grade,
+                    subject,
+                    topic: topic || (uploadedRefFile ? uploadedRefFile.name : ''),
+                    referenceInfo: uploadedRefFile
+                        ? {
+                            fileName: uploadedRefFile.name,
+                            extLabel: uploadedRefFile.extLabel,
+                            mode: refMode,
+                            mirrorTypes: mirrorFileTypes,
+                            modeLabel: refMode === 'harder'
+                                ? (lang === 'en' ? 'Matched Type, +1 Level Harder (HOTS)' : 'Sesuai Tipe, Setingkat Lebih Sulit (+1 Level)')
+                                : (lang === 'en' ? 'Strict Type & Level Match' : 'Sesuai Tipe & Level Kisi-Kisi (Setara)')
+                        }
+                        : null,
+                    ...parsed
+                };
+
+                renderExamDocument();
+                updateLoadingProgress(100, 'Selesai! Paket soal siap dicetak.');
+                showToast(`Berhasil membuat ${parsed.questions.length} soal lengkap dengan stimulus & kunci jawaban terpisah!`, 'success');
+            } catch (err) {
+                console.error('Exam generation error:', err);
+                showToast(`Gagal membuat soal: ${err.message || 'Terjadi gangguan jaringan.'}`, 'error');
+            } finally {
+                clearInterval(progressTimer);
+                setTimeout(() => setLoadingState(false), 300);
+            }
+        }
+
+        function setLoadingState(isLoading, message = '') {
+            const btn = document.getElementById('btn-generate');
+            const btnText = document.getElementById('btn-generate-text');
+            const overlay = document.getElementById('loading-overlay');
+            const container = document.getElementById('exam-container');
+
+            btn.disabled = isLoading;
+            if (isLoading) {
+                btnText.textContent = 'Sedang Menyusun Soal...';
+                overlay.classList.remove('hidden');
+                container.classList.add('opacity-30', 'pointer-events-none');
+                updateLoadingProgress(18, message);
+            } else {
+                btnText.textContent = 'Buat Soal & Kunci Jawaban (AI)';
+                overlay.classList.add('hidden');
+                container.classList.remove('opacity-30', 'pointer-events-none');
+            }
+        }
+
+        function updateLoadingProgress(pct, msg) {
+            const bar = document.getElementById('loading-progress-bar');
+            const text = document.getElementById('loading-step-text');
+            if (bar) bar.style.width = `${pct}%`;
+            if (text && msg) text.textContent = msg;
+        }
+
+        // =============================================================
+        // 5. DOCUMENT RENDERER (KOP LBB MERRY EDUCATION + SOAL + KUNCI)
+        // =============================================================
+        function getDefaultLogoSvg() {
+            return `
+                <svg class="w-16 h-16 shrink-0" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="2" y="2" width="76" height="76" rx="18" fill="#192A8E"/>
+                    <rect x="6" y="6" width="68" height="68" rx="14" stroke="#FBBF24" stroke-width="2" stroke-dasharray="4 3"/>
+                    <path d="M40 16L64 28L40 40L16 28L40 16Z" fill="#FBBF24"/>
+                    <path d="M23 34V49C23 53.8 30.6 58 40 58C49.4 58 57 53.8 57 49V34L40 42.5L23 34Z" fill="#FFFFFF"/>
+                    <path d="M62 30.5V46" stroke="#FBBF24" stroke-width="3" stroke-linecap="round"/>
+                    <circle cx="62" cy="48.5" r="3" fill="#FBBF24"/>
+                    <text x="40" y="69" text-anchor="middle" fill="#FBBF24" font-family="Inter, sans-serif" font-size="8.5" font-weight="800" letter-spacing="0.8">MERRY EDU</text>
+                </svg>
+            `;
+        }
+
+        function getTypeBadgeMeta(type, lang) {
+            const map = {
+                pilgan: {
+                    label: lang === 'en' ? 'Multiple Choice' : 'Pilihan Ganda',
+                    cls: 'bg-blue-50 text-blue-800 border-blue-200'
+                },
+                pilgan_kompleks: {
+                    label: lang === 'en' ? 'Complex Multiple Choice' : 'Pilihan Ganda Kompleks',
+                    cls: 'bg-purple-50 text-purple-800 border-purple-200'
+                },
+                benar_salah: {
+                    label: lang === 'en' ? 'True / False Matrix' : 'Benar / Salah',
+                    cls: 'bg-teal-50 text-teal-800 border-teal-200'
+                },
+                uraian: {
+                    label: lang === 'en' ? 'Essay / Constructed Response' : 'Uraian',
+                    cls: 'bg-amber-50 text-amber-800 border-amber-200'
+                }
+            };
+            return map[type] || map.pilgan;
+        }
+
+        function getLocalizedLabels(lang) {
+            if (lang === 'en') {
+                return {
+                    studentName: 'Student Name',
+                    gradeClass: 'Grade / Class',
+                    subject: 'Subject',
+                    curriculum: 'Curriculum',
+                    date: 'Date',
+                    duration: 'Time Allocation',
+                    score: 'Score',
+                    instructionsTitle: 'General Instructions',
+                    stimulusPrefix: 'STIMULUS',
+                    sourcePrefix: 'Source',
+                    selectMultipleNote: 'Check (✓) all correct answers (more than one answer is correct).',
+                    statementCol: 'Statement',
+                    trueCol: 'True',
+                    falseCol: 'False',
+                    answerAreaLabel: 'Answer:',
+                    answerKeyHeader: 'ANSWER KEY, EXPLANATION & SCORING RUBRIC',
+                    confidentialBadge: 'TEACHER COPY — SEPARATE PAGE',
+                    blueprintTitle: 'Assessment Blueprint & Quick Answer Key',
+                    colNo: 'No',
+                    colType: 'Question Type',
+                    colIndicator: 'Competency Indicator',
+                    colCog: 'Cognitive Level',
+                    colKey: 'Answer Key',
+                    colScore: 'Max Score',
+                    totalScoreLabel: 'Total Maximum Score',
+                    detailedTitle: 'Detailed Solutions & Scoring Rubrics',
+                    keyLabel: 'Answer Key',
+                    explanationLabel: 'Explanation / Solution',
+                    rubricLabel: 'Scoring Rubric',
+                    trueWord: 'True',
+                    falseWord: 'False',
+                    refBannerLabel: 'Reference File'
+                };
+            }
+            return {
+                studentName: 'Nama Siswa',
+                gradeClass: 'Kelas / Jenjang',
+                subject: 'Mata Pelajaran',
+                curriculum: 'Kurikulum',
+                date: 'Hari / Tanggal',
+                duration: 'Alokasi Waktu',
+                score: 'Nilai',
+                instructionsTitle: 'Petunjuk Umum Pengerjaan',
+                stimulusPrefix: 'STIMULUS',
+                sourcePrefix: 'Sumber',
+                selectMultipleNote: 'Berilah tanda centang (✓) pada lebih dari satu jawaban yang benar.',
+                statementCol: 'Pernyataan',
+                trueCol: 'Benar',
+                falseCol: 'Salah',
+                answerAreaLabel: 'Jawaban:',
+                answerKeyHeader: 'KUNCI JAWABAN, PEMBAHASAN & RUBRIK PENILAIAN',
+                confidentialBadge: 'DOKUMEN GURU — HALAMAN TERPISAH',
+                blueprintTitle: 'Tabel Kisi-Kisi & Kunci Jawaban Ringkas',
+                colNo: 'No',
+                colType: 'Tipe Soal',
+                colIndicator: 'Indikator Pencapaian',
+                colCog: 'Level Kognitif',
+                colKey: 'Kunci Jawaban',
+                colScore: 'Skor Maks',
+                totalScoreLabel: 'Total Skor Maksimal',
+                detailedTitle: 'Pembahasan Lengkap & Pedoman Penskoran',
+                keyLabel: 'Kunci Jawaban',
+                explanationLabel: 'Pembahasan Langkah demi Langkah',
+                rubricLabel: 'Rubrik Penskoran',
+                trueWord: 'Benar',
+                falseWord: 'Salah',
+                refBannerLabel: 'Acuan File'
+            };
+        }
+
+        function renderStimulusHtml(stimulus, qNum, labels) {
+            if (!stimulus || (!stimulus.title && !stimulus.body)) return '';
+
+            const hasTable = Array.isArray(stimulus.tableHeaders) && stimulus.tableHeaders.length > 0 && Array.isArray(stimulus.tableRows) && stimulus.tableRows.length > 0;
+
+            const tableHtml = hasTable ? `
+                <div class="mt-3 overflow-x-auto">
+                    <table class="w-full text-xs border-collapse border border-slate-300 bg-white">
+                        <thead>
+                            <tr class="bg-brand-900 text-white">
+                                ${stimulus.tableHeaders.map(h => `<th class="border border-slate-300 px-2.5 py-1.5 text-left font-semibold editable-field">${escapeHtml(h)}</th>`).join('')}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${stimulus.tableRows.map((row, rIdx) => `
+                                <tr class="${rIdx % 2 === 1 ? 'bg-slate-50' : 'bg-white'}">
+                                    ${row.map(cell => `<td class="border border-slate-300 px-2.5 py-1.5 text-slate-800 editable-field">${escapeHtml(cell)}</td>`).join('')}
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            ` : '';
+
+            return `
+                <div class="stimulus-box mt-2.5 mb-3 rounded-xl border border-slate-300 bg-slate-50/90 p-3.5">
+                    <div class="flex items-center gap-2 mb-1.5">
+                        <span class="px-2 py-0.5 rounded bg-brand-800 text-white text-[10px] font-bold tracking-wider uppercase">${labels.stimulusPrefix} ${qNum}</span>
+                        <h4 class="font-bold text-xs sm:text-[13px] text-slate-900 editable-field">${escapeHtml(stimulus.title)}</h4>
+                    </div>
+                    <p class="text-xs sm:text-[13px] text-slate-800 text-justify leading-relaxed editable-field">${formatMultiline(stimulus.body)}</p>
+                    ${tableHtml}
+                    ${stimulus.source ? `<p class="mt-2 text-[10.5px] italic text-slate-500 text-right editable-field">${labels.sourcePrefix}: ${escapeHtml(stimulus.source)}</p>` : ''}
+                </div>
+            `;
+        }
+
+        function renderQuestionBodyHtml(q, labels) {
+            if (q.type === 'pilgan') {
+                return `
+                    <div class="mt-2.5 space-y-1.5 pl-1">
+                        ${(q.options || []).map(opt => `
+                            <div class="flex items-start gap-2.5 text-xs sm:text-[13.5px]">
+                                <span class="font-bold text-slate-900 min-w-[20px]">${escapeHtml(opt.label)}.</span>
+                                <span class="text-slate-800 editable-field">${formatMultiline(opt.text)}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            if (q.type === 'pilgan_kompleks') {
+                return `
+                    <p class="mt-1.5 text-[11px] italic text-brand-800 font-medium">${labels.selectMultipleNote}</p>
+                    <div class="mt-2 space-y-2 pl-1">
+                        ${(q.options || []).map(opt => `
+                            <div class="flex items-start gap-2.5 text-xs sm:text-[13.5px]">
+                                <span class="mt-0.5 w-4 h-4 rounded border-[1.5px] border-slate-600 bg-white inline-block shrink-0"></span>
+                                <span class="font-bold text-slate-900 min-w-[18px]">${escapeHtml(opt.label)}.</span>
+                                <span class="text-slate-800 editable-field">${formatMultiline(opt.text)}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            if (q.type === 'benar_salah') {
+                return `
+                    <div class="mt-3 overflow-x-auto">
+                        <table class="w-full text-xs sm:text-[13px] border-collapse border border-slate-400">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-900">
+                                    <th class="border border-slate-400 px-2.5 py-2 text-center w-10">No</th>
+                                    <th class="border border-slate-400 px-3 py-2 text-left">${labels.statementCol}</th>
+                                    <th class="border border-slate-400 px-3 py-2 text-center w-20">${labels.trueCol}</th>
+                                    <th class="border border-slate-400 px-3 py-2 text-center w-20">${labels.falseCol}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${(q.statements || []).map((st, idx) => `
+                                    <tr>
+                                        <td class="border border-slate-400 px-2.5 py-2 text-center font-semibold">${idx + 1}</td>
+                                        <td class="border border-slate-400 px-3 py-2 text-slate-800 editable-field">${formatMultiline(st.text)}</td>
+                                        <td class="border border-slate-400 px-3 py-2 text-center">
+                                            <span class="w-4 h-4 rounded border border-slate-500 inline-block align-middle"></span>
+                                        </td>
+                                        <td class="border border-slate-400 px-3 py-2 text-center">
+                                            <span class="w-4 h-4 rounded border border-slate-500 inline-block align-middle"></span>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            }
+
+            // Uraian / Essay
+            return `
+                <div class="mt-3 pt-1">
+                    <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">${labels.answerAreaLabel}</p>
+                    <div class="essay-lines">
+                        <div class="essay-line"></div>
+                        <div class="essay-line"></div>
+                        <div class="essay-line"></div>
+                        <div class="essay-line"></div>
+                        <div class="essay-line"></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderExamDocument() {
+            const data = currentExamData || SAMPLE_EXAM_DATA;
+            const lang = data.language || 'id';
+            const labels = getLocalizedLabels(lang);
+
+            const kopOrg = document.getElementById('kop-org').value.trim() || 'LBB MERRY EDUCATION';
+            const kopTagline = document.getElementById('kop-tagline').value.trim();
+            const kopAddress = document.getElementById('kop-address').value.trim();
+            const kopExamName = document.getElementById('kop-exam-name').value.trim() || data.examTitle;
+            const kopDuration = document.getElementById('kop-duration').value.trim() || '60 Menit';
+            const kopYear = document.getElementById('kop-year').value.trim();
+
+            const logoHtml = customLogoDataUrl
+                ? `<img src="${customLogoDataUrl}" alt="Logo ${escapeHtml(kopOrg)}" class="w-16 h-16 object-contain rounded-xl shrink-0 border border-slate-200 bg-white p-1">`
+                : getDefaultLogoSvg();
+
+            const totalMaxScore = (data.questions || []).reduce((acc, q) => acc + (parseInt(q.maxScore, 10) || 0), 0);
+
+            // =========================================================
+            // PAGE 1+: QUESTION SHEET (LEMBAR SOAL RESMI)
+            // =========================================================
+            const questionSheetHtml = `
+                <section id="question-sheet-section" class="paper-sheet">
+                    <!-- KOP SOAL LBB MERRY EDUCATION -->
+                    <header>
+                        <div class="flex items-center gap-4">
+                            ${logoHtml}
+                            <div class="flex-1 text-center">
+                                <h2 class="font-display font-extrabold text-lg sm:text-xl tracking-wide text-brand-950 uppercase editable-field">${escapeHtml(kopOrg)}</h2>
+                                <p class="text-xs sm:text-[13px] font-semibold text-brand-700 editable-field">${escapeHtml(kopTagline)}</p>
+                                <p class="text-[11px] text-slate-600 mt-0.5 editable-field">${escapeHtml(kopAddress)}</p>
+                            </div>
+                            <div class="hidden sm:flex flex-col items-end justify-center shrink-0 text-right">
+                                <span class="px-2.5 py-1 rounded-lg bg-brand-50 border border-brand-200 text-[10px] font-extrabold text-brand-800 uppercase tracking-wider">
+                                    ${escapeHtml(data.curriculum)}
+                                </span>
+                                <span class="text-[10.5px] font-semibold text-slate-500 mt-1">${escapeHtml(data.grade)}</span>
+                            </div>
+                        </div>
+
+                        <div class="kop-divider"></div>
+
+                        <!-- Assessment Title & Year -->
+                        <div class="text-center mb-3.5">
+                            <h3 class="font-display font-extrabold text-sm sm:text-base tracking-wide text-slate-900 uppercase editable-field">${escapeHtml(kopExamName)}</h3>
+                            <p class="text-xs text-slate-600 font-medium editable-field">${escapeHtml(kopYear)}</p>
+                        </div>
+
+                        <!-- Student Identity Box -->
+                        <div class="grid grid-cols-1 sm:grid-cols-12 border border-slate-400 rounded-lg overflow-hidden text-xs">
+                            <div class="sm:col-span-5 p-2.5 space-y-1.5 border-b sm:border-b-0 sm:border-r border-slate-300">
+                                <div class="flex gap-2">
+                                    <span class="font-semibold text-slate-700 w-24 shrink-0">${labels.studentName}</span>
+                                    <span>:</span>
+                                    <span class="flex-1 border-b border-dotted border-slate-400"></span>
+                                </div>
+                                <div class="flex gap-2">
+                                    <span class="font-semibold text-slate-700 w-24 shrink-0">${labels.gradeClass}</span>
+                                    <span>:</span>
+                                    <span class="font-medium text-slate-900 editable-field">${escapeHtml(data.grade)}</span>
+                                </div>
+                                <div class="flex gap-2">
+                                    <span class="font-semibold text-slate-700 w-24 shrink-0">${labels.date}</span>
+                                    <span>:</span>
+                                    <span class="flex-1 border-b border-dotted border-slate-400"></span>
+                                </div>
+                            </div>
+
+                            <div class="sm:col-span-5 p-2.5 space-y-1.5 border-b sm:border-b-0 sm:border-r border-slate-300">
+                                <div class="flex gap-2">
+                                    <span class="font-semibold text-slate-700 w-24 shrink-0">${labels.subject}</span>
+                                    <span>:</span>
+                                    <span class="font-bold text-slate-900 editable-field">${escapeHtml(data.subject)}</span>
+                                </div>
+                                <div class="flex gap-2">
+                                    <span class="font-semibold text-slate-700 w-24 shrink-0">${labels.curriculum}</span>
+                                    <span>:</span>
+                                    <span class="font-medium text-slate-900 editable-field">${escapeHtml(data.curriculum)}</span>
+                                </div>
+                                <div class="flex gap-2">
+                                    <span class="font-semibold text-slate-700 w-24 shrink-0">${labels.duration}</span>
+                                    <span>:</span>
+                                    <span class="font-medium text-slate-900 editable-field">${escapeHtml(kopDuration)}</span>
+                                </div>
+                            </div>
+
+                            <div class="sm:col-span-2 p-2.5 flex flex-col items-center justify-center bg-slate-50">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">${labels.score}</span>
+                                <div class="mt-1 w-full h-10"></div>
+                            </div>
+                        </div>
+                    </header>
+
+                    <!-- General Instructions -->
+                    <div class="mt-3.5 mb-5 p-3 rounded-xl bg-amber-50/70 border border-amber-200/90 text-xs">
+                        <p class="font-bold text-amber-950 mb-1">${labels.instructionsTitle}:</p>
+                        <ol class="list-decimal list-inside space-y-0.5 text-slate-700">
+                            ${(data.generalInstructions || []).map(inst => `<li class="editable-field">${escapeHtml(inst)}</li>`).join('')}
+                        </ol>
+                    </div>
+
+                    <!-- Questions List -->
+                    <div class="space-y-6">
+                        ${(data.questions || []).map(q => {
+                            const badge = getTypeBadgeMeta(q.type, lang);
+                            return `
+                                <article class="question-card pb-4 border-b border-slate-200 last:border-b-0">
+                                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                                        <div class="flex items-center gap-2">
+                                            <span class="w-7 h-7 rounded-lg bg-brand-900 text-white font-display font-bold text-xs inline-flex items-center justify-center">${q.number}</span>
+                                            <span class="px-2 py-0.5 rounded-md border text-[10.5px] font-bold ${badge.cls}">${badge.label}</span>
+                                        </div>
+                                        <span class="text-[10.5px] font-semibold text-slate-500">[Skor: ${q.maxScore}]</span>
+                                    </div>
+
+                                    ${renderStimulusHtml(q.stimulus, q.number, labels)}
+
+                                    <div class="mt-2 text-xs sm:text-[13.5px] font-medium text-slate-900 leading-relaxed editable-field">
+                                        ${formatMultiline(q.questionText)}
+                                    </div>
+
+                                    ${renderQuestionBodyHtml(q, labels)}
+                                </article>
+                            `;
+                        }).join('')}
+                    </div>
+
+                    <!-- Footer Strip -->
+                    <footer class="mt-8 pt-3 border-t border-slate-300 flex items-center justify-between text-[10.5px] text-slate-500">
+                        <span>${escapeHtml(kopOrg)} • ${escapeHtml(data.subject)} (${escapeHtml(data.grade)})</span>
+                        <span class="font-semibold">${escapeHtml(data.curriculum)}</span>
+                    </footer>
+                </section>
+            `;
+
+            // =========================================================
+            // SEPARATE PAGE: ANSWER KEY, EXPLANATION & SCORING RUBRIC
+            // =========================================================
+            const answerKeyHtml = `
+                <section id="answer-key-section" class="paper-sheet">
+                    <!-- Teacher Answer Key Header -->
+                    <header class="pb-3 border-b-2 border-brand-900">
+                        <div class="flex items-center justify-between gap-3 flex-wrap">
+                            <div class="flex items-center gap-3">
+                                ${logoHtml}
+                                <div>
+                                    <span class="inline-block px-2 py-0.5 rounded bg-rose-100 text-rose-800 border border-rose-200 text-[10px] font-extrabold tracking-wider uppercase mb-1">
+                                        ${labels.confidentialBadge}
+                                    </span>
+                                    <h2 class="font-display font-extrabold text-base sm:text-lg text-brand-950 uppercase">${labels.answerKeyHeader}</h2>
+                                    <p class="text-xs text-slate-600 font-semibold">${escapeHtml(kopOrg)} — ${escapeHtml(kopExamName)}</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Metadata Summary Strip -->
+                        <div class="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-700 bg-slate-50 px-3 py-2 rounded-lg border border-slate-200">
+                            <span><strong>${labels.subject}:</strong> ${escapeHtml(data.subject)}</span>
+                            <span>•</span>
+                            <span><strong>${labels.gradeClass}:</strong> ${escapeHtml(data.grade)}</span>
+                            <span>•</span>
+                            <span><strong>${labels.curriculum}:</strong> ${escapeHtml(data.curriculum)}</span>
+                        </div>
+                        ${data.referenceInfo ? `
+                            <div class="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11.5px] px-3 py-1.5 rounded-lg border ${data.referenceInfo.mode === 'harder' ? 'bg-amber-50 border-amber-300 text-amber-900' : 'bg-brand-50 border-brand-200 text-brand-900'}">
+                                <span><strong>${labels.refBannerLabel}:</strong> ${escapeHtml(data.referenceInfo.fileName)} (${escapeHtml(data.referenceInfo.extLabel)})</span>
+                                <span class="font-bold px-2 py-0.5 rounded ${data.referenceInfo.mode === 'harder' ? 'bg-amber-200/80 text-amber-950' : 'bg-brand-200/70 text-brand-950'}">${escapeHtml(data.referenceInfo.modeLabel)}</span>
+                            </div>
+                        ` : ''}
+                        ${data.curriculumNotes ? `
+                            <p class="mt-2 text-xs text-slate-600 italic editable-field">${escapeHtml(data.curriculumNotes)}</p>
+                        ` : ''}
+                    </header>
+
+                    <!-- Blueprint & Quick Key Table -->
+                    <div class="mt-5">
+                        <h3 class="font-display font-bold text-sm text-brand-950 mb-2 flex items-center gap-2">
+                            <span class="w-2 h-4 rounded-sm bg-brand-700 inline-block"></span>
+                            ${labels.blueprintTitle}
+                        </h3>
+                        <div class="overflow-x-auto">
+                            <table class="kisi-table w-full text-xs border-collapse border border-slate-300">
+                                <thead>
+                                    <tr class="bg-brand-900 text-white">
+                                        <th class="border border-slate-300 px-2 py-2 text-center w-9">${labels.colNo}</th>
+                                        <th class="border border-slate-300 px-2.5 py-2 text-left">${labels.colType}</th>
+                                        <th class="border border-slate-300 px-2.5 py-2 text-left">${labels.colIndicator}</th>
+                                        <th class="border border-slate-300 px-2.5 py-2 text-left">${labels.colCog}</th>
+                                        <th class="border border-slate-300 px-2.5 py-2 text-left">${labels.colKey}</th>
+                                        <th class="border border-slate-300 px-2 py-2 text-center w-16">${labels.colScore}</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${(data.questions || []).map((q, idx) => {
+                                        const badge = getTypeBadgeMeta(q.type, lang);
+                                        const shortKey = q.type === 'uraian'
+                                            ? (lang === 'en' ? 'See Model Answer' : 'Lihat Uraian')
+                                            : q.answerKey;
+                                        return `
+                                            <tr class="${idx % 2 === 1 ? 'bg-slate-50' : 'bg-white'}">
+                                                <td class="border border-slate-300 px-2 py-1.5 text-center font-bold">${q.number}</td>
+                                                <td class="border border-slate-300 px-2.5 py-1.5 font-semibold">${badge.label}</td>
+                                                <td class="border border-slate-300 px-2.5 py-1.5 editable-field">${escapeHtml(q.topicIndicator)}</td>
+                                                <td class="border border-slate-300 px-2.5 py-1.5 editable-field">${escapeHtml(q.cognitiveLevel)}</td>
+                                                <td class="border border-slate-300 px-2.5 py-1.5 font-bold text-emerald-800 editable-field">${escapeHtml(shortKey)}</td>
+                                                <td class="border border-slate-300 px-2 py-1.5 text-center font-bold">${q.maxScore}</td>
+                                            </tr>
+                                        `;
+                                    }).join('')}
+                                    <tr class="bg-brand-50 font-bold text-brand-950">
+                                        <td colspan="5" class="border border-slate-300 px-2.5 py-2 text-right">${labels.totalScoreLabel}</td>
+                                        <td class="border border-slate-300 px-2 py-2 text-center">${totalMaxScore}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Detailed Explanation & Rubrics -->
+                    <div class="mt-6">
+                        <h3 class="font-display font-bold text-sm text-brand-950 mb-3 flex items-center gap-2">
+                            <span class="w-2 h-4 rounded-sm bg-emerald-600 inline-block"></span>
+                            ${labels.detailedTitle}
+                        </h3>
+
+                        <div class="space-y-4">
+                            ${(data.questions || []).map(q => {
+                                const badge = getTypeBadgeMeta(q.type, lang);
+                                const bsBreakdown = q.type === 'benar_salah' && Array.isArray(q.statements) && q.statements.length > 0
+                                    ? `<div class="mt-1.5 space-y-1 text-xs">
+                                        ${q.statements.map((st, idx) => `
+                                            <div class="flex items-start gap-2">
+                                                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 ${st.isTrue ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                                                    ${idx + 1}. ${st.isTrue ? labels.trueWord : labels.falseWord}
+                                                </span>
+                                                <span class="text-slate-700">${escapeHtml(st.text)}</span>
+                                            </div>
+                                        `).join('')}
+                                       </div>`
+                                    : '';
+
+                                return `
+                                    <div class="answer-item rounded-xl border border-slate-300 bg-white p-3.5">
+                                        <div class="flex items-center justify-between gap-2 flex-wrap pb-2 border-b border-slate-200">
+                                            <div class="flex items-center gap-2">
+                                                <span class="w-6 h-6 rounded-md bg-emerald-700 text-white font-bold text-xs inline-flex items-center justify-center">${q.number}</span>
+                                                <span class="px-2 py-0.5 rounded border text-[10.5px] font-bold ${badge.cls}">${badge.label}</span>
+                                                <span class="text-[11px] font-medium text-slate-500 editable-field">${escapeHtml(q.cognitiveLevel)}</span>
+                                            </div>
+                                            <span class="text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">
+                                                ${labels.colScore}: ${q.maxScore}
+                                            </span>
+                                        </div>
+
+                                        <div class="mt-2.5 space-y-2 text-xs sm:text-[13px]">
+                                            <div class="p-2.5 rounded-lg bg-emerald-50/80 border border-emerald-200">
+                                                <span class="font-bold text-emerald-900">${labels.keyLabel}:</span>
+                                                <span class="font-bold text-emerald-950 ml-1 editable-field">${formatMultiline(q.answerKey)}</span>
+                                                ${bsBreakdown}
+                                            </div>
+
+                                            <div>
+                                                <p class="font-bold text-slate-800 mb-0.5">${labels.explanationLabel}:</p>
+                                                <p class="text-slate-700 leading-relaxed editable-field">${formatMultiline(q.explanation)}</p>
+                                            </div>
+
+                                            <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+                                                <p class="font-bold text-slate-800 mb-0.5">${labels.rubricLabel}:</p>
+                                                <p class="text-slate-700 leading-relaxed editable-field">${formatMultiline(q.scoringRubric)}</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+
+                    <!-- Answer Key Footer -->
+                    <footer class="mt-8 pt-3 border-t border-slate-300 flex items-center justify-between text-[10.5px] text-slate-500">
+                        <span>${labels.answerKeyHeader} — ${escapeHtml(kopOrg)}</span>
+                        <span>${escapeHtml(data.subject)} • ${escapeHtml(data.grade)}</span>
+                    </footer>
+                </section>
+            `;
+
+            const container = document.getElementById('exam-container');
+            container.innerHTML = questionSheetHtml + answerKeyHtml;
+
+            // Preserve direct-edit state if active
+            if (isEditMode) {
+                container.querySelectorAll('.editable-field').forEach(el => el.setAttribute('contenteditable', 'true'));
+            }
+
+            // Render Math/Science LaTeX formulas via KaTeX if loaded
+            renderMathFormulas(container);
+        }
+
+        function renderMathFormulas(element) {
+            if (typeof renderMathInElement === 'function') {
+                try {
+                    renderMathInElement(element, {
+                        delimiters: [
+                            { left: '\\(', right: '\\)', display: false },
+                            { left: '\\[', right: '\\]', display: true }
+                        ],
+                        throwOnError: false
+                    });
+                } catch (e) {
+                    // Fail gracefully if KaTeX encounters unusual syntax
+                }
+            }
+        }
+
+        // =============================================================
+        // 6. PDF PRINT & WORD (.DOC) EXPORT HANDLERS
+        // =============================================================
+        function printExam(mode = 'all') {
+            // Turn off edit outlines temporarily for crisp PDF output
+            const wasEditing = isEditMode;
+            if (wasEditing) toggleEditMode();
+
+            document.body.classList.remove('print-mode-questions', 'print-mode-answers');
+            if (mode === 'questions') {
+                document.body.classList.add('print-mode-questions');
+            } else if (mode === 'answers') {
+                document.body.classList.add('print-mode-answers');
+            }
+
+            // Ensure preview pane is visible on mobile before triggering print dialog
+            const previewPane = document.getElementById('preview-pane');
+            const wasHiddenMobile = previewPane.classList.contains('hidden');
+            if (wasHiddenMobile) {
+                previewPane.classList.remove('hidden');
+            }
+
+            window.print();
+
+            // Clean up print mode classes after dialog closes
+            setTimeout(() => {
+                document.body.classList.remove('print-mode-questions', 'print-mode-answers');
+                if (wasHiddenMobile && window.innerWidth < 1024) {
+                    previewPane.classList.add('hidden');
+                }
+            }, 400);
+        }
+
+        function exportToWord() {
+            const data = currentExamData || SAMPLE_EXAM_DATA;
+            const questionEl = document.getElementById('question-sheet-section');
+            const answerEl = document.getElementById('answer-key-section');
+            if (!questionEl || !answerEl) return;
+
+            const wordStyles = `
+                <style>
+                    body { font-family: 'Calibri', 'Arial', sans-serif; font-size: 11pt; color: #111827; line-height: 1.5; }
+                    h2, h3, h4 { color: #192a8e; margin: 4px 0; }
+                    table { width: 100%; border-collapse: collapse; margin: 8px 0; }
+                    th, td { border: 1px solid #475569; padding: 6px; font-size: 10pt; vertical-align: top; }
+                    th { background-color: #192a8e; color: #ffffff; }
+                    .kop-divider { border-top: 3px solid #192a8e; border-bottom: 1px solid #192a8e; height: 4px; margin: 8px 0 12px 0; }
+                    .stimulus-box { border: 1px solid #94a3b8; background-color: #f8fafc; padding: 10px; margin: 8px 0; }
+                    .essay-line { border-bottom: 1px dotted #94a3b8; height: 22px; }
+                    .page-break { page-break-before: always; }
+                </style>
+            `;
+
+            const htmlDoc = `
+                <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+                <head><meta charset='utf-8'><title>${escapeHtml(data.subject)} - LBB Merry Education</title>${wordStyles}</head>
+                <body>
+                    <div>${questionEl.innerHTML}</div>
+                    <br clear="all" style="page-break-before:always" />
+                    <div class="page-break">${answerEl.innerHTML}</div>
+                </body>
+                </html>
+            `;
+
+            const blob = new Blob(['\ufeff', htmlDoc], { type: 'application/msword' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const safeSubject = (data.subject || 'Soal').replace(/[^a-zA-Z0-9]/g, '_');
+            a.href = url;
+            a.download = `LBB_Merry_Education_${safeSubject}.doc`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('File Word (.doc) dengan halaman soal & kunci jawaban terpisah berhasil diunduh!', 'success');
+        }
+
+        // =============================================================
+        // 7. INITIALIZATION ON WINDOW LOAD
+        // =============================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            updateGradeOptions();
+            updateTotalQuestions();
+            updateRefModeIndicator();
+            currentExamData = SAMPLE_EXAM_DATA;
+            renderExamDocument();
+        });
+
+        window.addEventListener('load', () => {
+            // Re-run KaTeX once deferred KaTeX scripts finish loading
+            const container = document.getElementById('exam-container');
+            if (container) renderMathFormulas(container);
+        });
+    </script>
+</body>
+</html>
