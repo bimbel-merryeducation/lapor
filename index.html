@@ -18,7 +18,6 @@
 <style>
 :root {
   --primary-grad: linear-gradient(135deg, #6c5ce7 0%, #a29bfe 100%);
-  --accent-grad: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
   --bg-grad: linear-gradient(135deg, #ede7f6 0%, #f8e8f8 45%, #fdeee6 100%);
   --glass-bg: rgba(255, 255, 255, 0.88);
   --glass-border: rgba(255, 255, 255, 0.7);
@@ -53,6 +52,11 @@ body {
   border: 1px solid var(--glass-border);
   margin-bottom: 1.5rem;
   padding: 1.5rem;
+}
+
+/* Mencegah margin negatif bawaan Bulma yang bikin judul & subjudul bertumpuk */
+.title:not(.is-spaced) + .subtitle {
+  margin-top: 0.25rem !important;
 }
 
 /* Login Card */
@@ -156,9 +160,7 @@ body {
 @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
 
 /* Navigation Tabs */
-.tabs-wrapper {
-  margin-bottom: 0.5rem;
-}
+.tabs-wrapper { margin-bottom: 0.5rem; }
 .tabs.is-toggle ul {
   border-bottom: none;
   flex-wrap: nowrap;
@@ -292,46 +294,77 @@ body {
   border-left: 5px solid #f14668 !important;
 }
 
-/* Generator Soal Studio */
-.gemini-hero {
-  background: linear-gradient(135deg, #5f27cd 0%, #6c5ce7 50%, #fd79a8 100%);
-  color: #fff;
+/* Generator Soal Embedded Frame */
+.gemini-embed-card {
+  background: #ffffff;
   border-radius: 18px;
-  padding: 1.5rem 1.75rem;
-  margin-bottom: 1.5rem;
-  box-shadow: 0 12px 30px rgba(108, 92, 231, 0.28);
+  overflow: hidden;
+  border: 1px solid rgba(108, 92, 231, 0.18);
+  box-shadow: 0 12px 32px rgba(95, 39, 205, 0.12);
+}
+.gemini-embed-toolbar {
+  background: linear-gradient(135deg, #5f27cd 0%, #6c5ce7 55%, #fd79a8 100%);
+  color: #fff;
+  padding: 0.9rem 1.25rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 16px;
+  gap: 10px;
 }
-.gemini-hero .title, .gemini-hero .subtitle { color: #fff !important; }
-.upload-dropzone {
-  border: 2px dashed rgba(108, 92, 231, 0.4);
-  border-radius: 14px;
-  padding: 1.25rem;
-  text-align: center;
-  background: rgba(108, 92, 231, 0.04);
-  cursor: pointer;
-  transition: all 0.2s;
+.gemini-embed-toolbar .title,
+.gemini-embed-toolbar .subtitle {
+  color: #fff !important;
+  margin: 0 !important;
 }
-.upload-dropzone:hover, .upload-dropzone.is-dragover {
-  background: rgba(108, 92, 231, 0.1);
-  border-color: #6c5ce7;
+.gemini-embed-toolbar .subtitle {
+  opacity: 0.9;
+  font-size: 0.8rem !important;
+  margin-top: 2px !important;
 }
-.prompt-preview-box {
-  background: #1e2030;
-  color: #e6e9ff;
-  border-radius: 14px;
-  padding: 1.15rem;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 0.82rem;
-  line-height: 1.55;
-  white-space: pre-wrap;
-  max-height: 360px;
-  overflow-y: auto;
-  border: 1px solid rgba(162, 155, 254, 0.25);
+.gemini-frame-wrap {
+  position: relative;
+  width: 100%;
+  height: 78vh;
+  min-height: 580px;
+  background: #f8f7fc;
+}
+.gemini-frame-wrap iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+.gemini-frame-loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #f8f7fc;
+  color: var(--text-muted);
+  gap: 10px;
+  z-index: 2;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+.gemini-frame-loading.is-hidden-loader {
+  opacity: 0;
+  visibility: hidden;
+}
+.gemini-embed-card.is-expanded {
+  position: fixed;
+  inset: 12px;
+  z-index: 999;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+.gemini-embed-card.is-expanded .gemini-frame-wrap {
+  flex: 1;
+  height: auto;
+  min-height: 0;
 }
 
 /* PRINT LAYOUT */
@@ -358,7 +391,7 @@ body {
   .kpi-card { padding: 0.9rem; gap: 10px; }
   .kpi-icon { width: 40px; height: 40px; font-size: 1rem; }
   .kpi-value { font-size: 1.25rem; }
-  .gemini-hero { padding: 1.15rem; }
+  .gemini-frame-wrap { height: 74vh; min-height: 480px; }
 }
 </style>
 </head>
@@ -467,7 +500,6 @@ body {
         </div>
       </div>
 
-      <!-- KPI Dinamis -->
       <div class="columns is-multiline is-mobile mb-4">
         <div class="column is-half-mobile is-one-quarter-desktop">
           <div class="kpi-card">
@@ -799,136 +831,42 @@ body {
       </div>
     </div>
 
-    <!-- TAB 9 (BARU): GENERATOR SOAL AI -->
+    <!-- TAB 9: GENERATOR SOAL (SEMATAN LANGSUNG) -->
     <div id="generator-soal-tab" class="tab-content">
-      <div class="gemini-hero">
-        <div>
-          <span class="tag is-white is-rounded has-text-weight-bold mb-2" style="color: #5f27cd;">
-            <i class="fas fa-sparkles mr-1"></i> Integrasi Gemini AI
-          </span>
-          <h2 class="title is-4 mb-1">Generator Pembuat Soal Otomatis</h2>
-          <p class="subtitle is-6 mb-0" style="opacity: 0.92;">Buat soal latihan, ulangan harian, PTS/PAS, dan kisi-kisi secara instan dari file kisi-kisi atau contoh soal yang Anda unggah.</p>
-        </div>
-        <div>
-          <a href="https://share.gemini.google/jlyRW609ki1N" target="_blank" rel="noopener noreferrer" class="button is-white is-medium has-text-weight-bold" style="color: #5f27cd;">
-            <span class="icon"><i class="fas fa-external-link-alt"></i></span>
-            <span>Buka Generator Gemini</span>
-          </a>
-        </div>
-      </div>
-
-      <div class="columns is-multiline">
-        <div class="column is-7-desktop is-full-tablet">
-          <div class="box">
-            <h3 class="title is-6 mb-3"><i class="fas fa-sliders-h mr-2 has-text-link"></i>Konfigurasi Soal & Upload Kisi-Kisi</h3>
-
-            <!-- Upload Referensi -->
-            <div class="field">
-              <label class="label is-size-7">Upload File Kisi-Kisi / Contoh Soal (PDF, Word, Gambar, TXT)</label>
-              <div class="upload-dropzone" id="gen-dropzone" onclick="document.getElementById('gen-file-input').click()">
-                <input type="file" id="gen-file-input" style="display:none;" accept=".txt,.csv,.pdf,.doc,.docx,.png,.jpg,.jpeg,.webp" onchange="handleGeneratorFile(this.files[0])">
-                <i class="fas fa-cloud-upload-alt fa-2x mb-2" style="color: #6c5ce7;"></i>
-                <p class="is-size-7 has-text-weight-semibold" id="gen-file-label">Klik atau seret file kisi-kisi / contoh soal ke sini</p>
-                <p class="is-size-7 has-text-grey">File .txt otomatis dibaca ke kolom kisi-kisi; file PDF/Word/Gambar siap dilampirkan di Gemini Generator.</p>
-              </div>
-              <div id="gen-file-badge" class="mt-2" style="display:none;">
-                <span class="tag is-info is-light is-medium">
-                  <i class="fas fa-file-alt mr-2"></i>
-                  <span id="gen-file-name"></span>
-                  <button type="button" class="delete is-small ml-2" onclick="clearGeneratorFile()"></button>
-                </span>
-              </div>
-            </div>
-
-            <div class="columns is-multiline">
-              <div class="column is-4">
-                <label class="label is-size-7">Jenjang</label>
-                <div class="select is-fullwidth">
-                  <select id="gen-jenjang" onchange="updateGeneratedPrompt()">
-                    <option value="SD">SD</option>
-                    <option value="SMP">SMP</option>
-                    <option value="SMA">SMA</option>
-                  </select>
-                </div>
-              </div>
-              <div class="column is-4">
-                <label class="label is-size-7">Kelas</label>
-                <input class="input" type="text" id="gen-kelas" placeholder="Contoh: Kelas 5 / Kelas 8" oninput="updateGeneratedPrompt()">
-              </div>
-              <div class="column is-4">
-                <label class="label is-size-7">Mata Pelajaran</label>
-                <input class="input" type="text" id="gen-mapel" placeholder="Matematika / IPA / Inggris" oninput="updateGeneratedPrompt()">
-              </div>
-              <div class="column is-6">
-                <label class="label is-size-7">Topik / Bab / Materi</label>
-                <input class="input" type="text" id="gen-topik" placeholder="Contoh: Pecahan, Aljabar, Tenses" oninput="updateGeneratedPrompt()">
-              </div>
-              <div class="column is-3">
-                <label class="label is-size-7">Jumlah Soal</label>
-                <input class="input" type="number" id="gen-jumlah" value="10" min="1" max="50" oninput="updateGeneratedPrompt()">
-              </div>
-              <div class="column is-3">
-                <label class="label is-size-7">Kesulitan</label>
-                <div class="select is-fullwidth">
-                  <select id="gen-level" onchange="updateGeneratedPrompt()">
-                    <option value="Proporsional (Mudah, Sedang, HOTS)">Proporsional</option>
-                    <option value="Mudah (Dasar / C1-C2)">Mudah</option>
-                    <option value="Sedang (Aplikasi / C3)">Sedang</option>
-                    <option value="Sulit (HOTS / C4-C6)">HOTS</option>
-                  </select>
-                </div>
-              </div>
-              <div class="column is-12">
-                <label class="label is-size-7">Bentuk Soal</label>
-                <div class="select is-fullwidth">
-                  <select id="gen-bentuk" onchange="updateGeneratedPrompt()">
-                    <option value="Pilihan Ganda (4 opsi A-D)">Pilihan Ganda (A-D)</option>
-                    <option value="Pilihan Ganda (5 opsi A-E)">Pilihan Ganda (A-E)</option>
-                    <option value="Isian Singkat">Isian Singkat</option>
-                    <option value="Uraian / Esai">Uraian / Esai</option>
-                    <option value="Campuran (Pilihan Ganda + Isian + Uraian)">Campuran (PG + Isian + Uraian)</option>
-                  </select>
-                </div>
-              </div>
-              <div class="column is-12">
-                <label class="label is-size-7">Teks Kisi-Kisi / Contoh Soal Referensi (Opsional)</label>
-                <textarea class="textarea" id="gen-kisikisi" rows="4" placeholder="Tempel (paste) kisi-kisi, indikator soal, atau contoh soal di sini agar hasil Gemini sesuai target ulangan siswa..." oninput="updateGeneratedPrompt()"></textarea>
-              </div>
-              <div class="column is-12 pt-0">
-                <div class="is-flex is-flex-wrap-wrap" style="gap: 14px;">
-                  <label class="checkbox is-size-7 has-text-weight-semibold"><input type="checkbox" id="gen-opt-kunci" checked onchange="updateGeneratedPrompt()"> Sertakan Kunci Jawaban</label>
-                  <label class="checkbox is-size-7 has-text-weight-semibold"><input type="checkbox" id="gen-opt-bahas" checked onchange="updateGeneratedPrompt()"> Pembahasan Lengkap</label>
-                  <label class="checkbox is-size-7 has-text-weight-semibold"><input type="checkbox" id="gen-opt-tabel" checked onchange="updateGeneratedPrompt()"> Tabel Kisi-Kisi (C1-C6)</label>
-                </div>
-              </div>
-            </div>
+      <div class="gemini-embed-card" id="gemini-embed-card">
+        <div class="gemini-embed-toolbar">
+          <div>
+            <h2 class="title is-5"><i class="fas fa-wand-magic-sparkles mr-2"></i>Generator Pembuat Soal Otomatis</h2>
+            <p class="subtitle is-7">Unggah kisi-kisi atau contoh soal langsung pada tampilan generator di bawah ini.</p>
           </div>
-        </div>
-
-        <div class="column is-5-desktop is-full-tablet">
-          <div class="box" style="height: 100%; display: flex; flex-direction: column;">
-            <div class="is-flex is-justify-content-space-between is-align-items-center mb-2">
-              <h3 class="title is-6 mb-0"><i class="fas fa-robot mr-2 has-text-primary"></i>Prompt Siap Pakai</h3>
-              <button class="button is-small is-light" onclick="copyGeneratorPrompt(false)">
-                <span class="icon"><i class="fas fa-copy"></i></span>
-                <span>Salin</span>
-              </button>
-            </div>
-            <p class="is-size-7 has-text-grey mb-3">Prompt otomatis tersusun dari isian Anda. Klik tombol utama di bawah untuk menyalin prompt sekaligus membuka Generator Gemini.</p>
-
-            <div class="prompt-preview-box mb-4" id="gen-prompt-preview" style="flex: 1;"></div>
-
-            <button class="button is-primary is-fullwidth is-medium mb-3" onclick="copyGeneratorPrompt(true)">
-              <span class="icon"><i class="fas fa-wand-magic-sparkles"></i></span>
-              <span>Salin Prompt & Buka Gemini</span>
+          <div class="buttons are-small mb-0">
+            <button class="button is-white is-outlined" onclick="reloadGeneratorFrame()" title="Muat ulang generator">
+              <span class="icon"><i class="fas fa-rotate-right"></i></span>
+              <span class="is-hidden-mobile">Muat Ulang</span>
             </button>
-
-            <article class="message is-link is-small mb-0">
-              <div class="message-body py-2 px-3">
-                <strong>Cara Cepat:</strong> 1) Isi parameter / upload kisi-kisi. 2) Klik <em>Salin Prompt & Buka Gemini</em>. 3) Tempel (Paste) prompt di kolom chat Gemini, lalu lampirkan file PDF/Word/Gambar bila ada.
-              </div>
-            </article>
+            <button class="button is-white is-outlined" id="btn-expand-generator" onclick="toggleExpandGenerator()" title="Perbesar layar">
+              <span class="icon"><i class="fas fa-expand"></i></span>
+              <span class="is-hidden-mobile">Layar Penuh</span>
+            </button>
+            <a href="https://share.gemini.google/jlyRW609ki1N" target="_blank" rel="noopener noreferrer" class="button is-white has-text-weight-semibold" style="color: #5f27cd;" title="Buka di tab baru jika diblokir browser">
+              <span class="icon"><i class="fas fa-up-right-from-square"></i></span>
+              <span class="is-hidden-mobile">Tab Baru</span>
+            </a>
           </div>
+        </div>
+
+        <div class="gemini-frame-wrap">
+          <div class="gemini-frame-loading" id="gemini-frame-loading">
+            <span class="icon is-large" style="color: #6c5ce7;"><i class="fas fa-spinner fa-spin fa-2x"></i></span>
+            <p class="is-size-7 has-text-weight-semibold">Memuat Generator Soal Gemini...</p>
+          </div>
+          <iframe
+            id="gemini-generator-frame"
+            title="Generator Pembuat Soal Gemini"
+            allow="clipboard-read; clipboard-write; microphone; fullscreen"
+            referrerpolicy="no-referrer-when-downgrade"
+            onload="onGeneratorFrameLoad()">
+          </iframe>
         </div>
       </div>
     </div>
@@ -989,7 +927,7 @@ body {
 
 <script>
 // =================================================================
-// URL WEB APP GOOGLE APPS SCRIPT
+// URL WEB APP GOOGLE APPS SCRIPT & GENERATOR SOAL GEMINI
 const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyYXKtItwxj4Z0P1wdFTMpNUZH-AdoZ0XalJSADj2ggdUJLgDTlx8osPuZ82pafb-fMOA/exec';
 const GEMINI_GENERATOR_URL = 'https://share.gemini.google/jlyRW609ki1N';
 // =================================================================
@@ -999,7 +937,7 @@ var filteredSiswa = [];
 var currentUser = null;
 var syncInterval = null;
 var isSyncing = false;
-var uploadedGeneratorFileName = '';
+var generatorFrameLoaded = false;
 
 let chartMingguan, chartBulanan, cetakNilaiChart;
 
@@ -1082,17 +1020,6 @@ document.addEventListener('DOMContentLoaded', function() {
     dateEl.textContent = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   }
 
-  // Setup Drag & Drop Generator Soal
-  const dz = document.getElementById('gen-dropzone');
-  if (dz) {
-    ['dragenter', 'dragover'].forEach(evt => dz.addEventListener(evt, e => { e.preventDefault(); dz.classList.add('is-dragover'); }));
-    ['dragleave', 'drop'].forEach(evt => dz.addEventListener(evt, e => { e.preventDefault(); dz.classList.remove('is-dragover'); }));
-    dz.addEventListener('drop', e => {
-      if (e.dataTransfer && e.dataTransfer.files.length > 0) handleGeneratorFile(e.dataTransfer.files[0]);
-    });
-  }
-  updateGeneratedPrompt();
-
   // Auto-restore sesi & render instan dari cache lokal
   const sessionStr = localStorage.getItem('bi_session');
   if (sessionStr) {
@@ -1133,6 +1060,10 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 function renderActiveTab(targetId) {
+  if (targetId === 'generator-soal-tab') {
+    ensureGeneratorFrameLoaded();
+    return;
+  }
   if (!appData || !appData.allSiswaData) return;
   if (targetId === 'dashboard-tab') renderDashboardPaket();
   if (targetId === 'kehadiran-tab') updateKehadiranUI();
@@ -1152,7 +1083,49 @@ function renderActiveTab(targetId) {
   if (targetId === 'manajemen-siswa-tab') renderAllSiswaTable();
   if (targetId === 'rekap-absensi-tab') renderRekapAbsensiTab();
   if (targetId === 'cetak-laporan-tab') renderCetakLaporanTab();
-  if (targetId === 'generator-soal-tab') updateGeneratedPrompt();
+}
+
+// --- EMBED GENERATOR SOAL (Lazy-load agar login tetap cepat) ---
+function ensureGeneratorFrameLoaded() {
+  if (generatorFrameLoaded) return;
+  const frame = document.getElementById('gemini-generator-frame');
+  const loader = document.getElementById('gemini-frame-loading');
+  if (frame) {
+    if (loader) loader.classList.remove('is-hidden-loader');
+    frame.src = GEMINI_GENERATOR_URL;
+    generatorFrameLoaded = true;
+    setTimeout(() => {
+      if (loader) loader.classList.add('is-hidden-loader');
+    }, 3500);
+  }
+}
+
+function onGeneratorFrameLoad() {
+  const loader = document.getElementById('gemini-frame-loading');
+  if (loader) loader.classList.add('is-hidden-loader');
+}
+
+function reloadGeneratorFrame() {
+  const frame = document.getElementById('gemini-generator-frame');
+  const loader = document.getElementById('gemini-frame-loading');
+  if (!frame) return;
+  if (loader) loader.classList.remove('is-hidden-loader');
+  frame.src = GEMINI_GENERATOR_URL;
+  setTimeout(() => {
+    if (loader) loader.classList.add('is-hidden-loader');
+  }, 3500);
+}
+
+function toggleExpandGenerator() {
+  const card = document.getElementById('gemini-embed-card');
+  const btn = document.getElementById('btn-expand-generator');
+  if (!card) return;
+  const expanded = card.classList.toggle('is-expanded');
+  if (btn) {
+    btn.innerHTML = expanded
+      ? '<span class="icon"><i class="fas fa-compress"></i></span><span class="is-hidden-mobile">Kecilkan</span>'
+      : '<span class="icon"><i class="fas fa-expand"></i></span><span class="is-hidden-mobile">Layar Penuh</span>';
+  }
 }
 
 async function apiCall(action, payload = {}) {
@@ -1293,7 +1266,6 @@ function renderDashboardPaket() {
   const tmKey = getOffsetDateKey(1);
   const lusaKey = getOffsetDateKey(2);
 
-  // Hitung KPI Dinamis
   const activeIds = new Set(aktifSiswa.map(s => s.id));
   const hadirTodayIds = new Set(
     appData.allKehadiranData.slice(1)
@@ -1321,7 +1293,6 @@ function renderDashboardPaket() {
   document.getElementById('kpi-ulangan-dekat').textContent = ulanganDekatCount;
   document.getElementById('kpi-rata-nilai').textContent = avgNilai;
 
-  // Distribusi Paket
   const paketDist = {};
   aktifSiswa.forEach(s => { paketDist[s.paket] = (paketDist[s.paket] || 0) + 1; });
   const tbDist = document.querySelector('#tabel-distribusi-paket tbody');
@@ -1355,7 +1326,6 @@ function renderDashboardPaket() {
   drawChart('chart-mingguan', Object.keys(aggMinggu), Object.values(aggMinggu), 'rgba(72, 199, 142, 0.78)');
   drawChart('chart-bulanan', Object.keys(aggBulan), Object.values(aggBulan), 'rgba(108, 92, 231, 0.78)');
 
-  // Peringatan Kehadiran < 70%
   const tbPeringatan = document.querySelector('#tabel-peringatan-kehadiran tbody');
   tbPeringatan.innerHTML = '';
   const myStudents = aktifSiswa.filter(s =>
@@ -1954,97 +1924,6 @@ function exportToExcel() {
   if (!mapel) return notify('Pilih Mapel terlebih dahulu!', 'warning');
   const wb = XLSX.utils.table_to_book(table, { sheet: "Nilai " + mapel });
   XLSX.writeFile(wb, `Laporan_Nilai_${mapel}_Belajar_Inovasi.xlsx`);
-}
-
-// --- GENERATOR SOAL AI (GEMINI) ---
-function handleGeneratorFile(file) {
-  if (!file) return;
-  uploadedGeneratorFileName = file.name;
-  document.getElementById('gen-file-name').textContent = file.name;
-  document.getElementById('gen-file-badge').style.display = 'block';
-  document.getElementById('gen-file-label').textContent = `File terpilih: ${file.name}`;
-
-  const ext = file.name.split('.').pop().toLowerCase();
-  if (ext === 'txt' || ext === 'csv') {
-    const reader = new FileReader();
-    reader.onload = function(e) {
-      document.getElementById('gen-kisikisi').value = e.target.result;
-      updateGeneratedPrompt();
-      notify('Isi file teks berhasil dimuat ke kolom kisi-kisi!');
-    };
-    reader.readAsText(file);
-  } else {
-    updateGeneratedPrompt();
-    notify('File dicatat! Lampirkan file ini saat membuka Generator Gemini.', 'info');
-  }
-}
-
-function clearGeneratorFile() {
-  uploadedGeneratorFileName = '';
-  document.getElementById('gen-file-input').value = '';
-  document.getElementById('gen-file-badge').style.display = 'none';
-  document.getElementById('gen-file-label').textContent = 'Klik atau seret file kisi-kisi / contoh soal ke sini';
-  updateGeneratedPrompt();
-}
-
-function updateGeneratedPrompt() {
-  const jenjang = document.getElementById('gen-jenjang')?.value || 'SD';
-  const kelas = document.getElementById('gen-kelas')?.value.trim() || '-';
-  const mapel = document.getElementById('gen-mapel')?.value.trim() || 'Sesuai Kisi-kisi';
-  const topik = document.getElementById('gen-topik')?.value.trim() || 'Sesuai Kisi-kisi / File Lampiran';
-  const jumlah = document.getElementById('gen-jumlah')?.value || '10';
-  const level = document.getElementById('gen-level')?.value || 'Proporsional';
-  const bentuk = document.getElementById('gen-bentuk')?.value || 'Pilihan Ganda';
-  const kisikisi = document.getElementById('gen-kisikisi')?.value.trim() || '';
-
-  const optKunci = document.getElementById('gen-opt-kunci')?.checked;
-  const optBahas = document.getElementById('gen-opt-bahas')?.checked;
-  const optTabel = document.getElementById('gen-opt-tabel')?.checked;
-
-  const tambahan = [];
-  if (optKunci) tambahan.push('Kunci jawaban lengkap');
-  if (optBahas) tambahan.push('Pembahasan langkah demi langkah yang mudah dipahami siswa');
-  if (optTabel) tambahan.push('Tabel kisi-kisi (Nomor Soal, Indikator, Materi, Level Kognitif C1-C6)');
-
-  let promptText = `Tolong buatkan soal ujian/latihan yang rapi dan siap cetak dengan spesifikasi berikut:\n`;
-  promptText += `- Jenjang / Kelas : ${jenjang} / ${kelas}\n`;
-  promptText += `- Mata Pelajaran  : ${mapel}\n`;
-  promptText += `- Topik / Materi  : ${topik}\n`;
-  promptText += `- Jumlah Soal     : ${jumlah} soal\n`;
-  promptText += `- Bentuk Soal     : ${bentuk}\n`;
-  promptText += `- Tingkat Kesulitan: ${level}\n`;
-  if (tambahan.length > 0) {
-    promptText += `- Sertakan        : ${tambahan.join(', ')}\n`;
-  }
-  if (uploadedGeneratorFileName) {
-    promptText += `\nCatatan Lampiran: Saya melampirkan file referensi "${uploadedGeneratorFileName}". Mohon susun soal yang selaras dengan kisi-kisi/pola soal pada file tersebut (gunakan variasi angka/kasus baru agar tidak persis sama).\n`;
-  }
-  if (kisikisi) {
-    promptText += `\nKisi-kisi / Contoh Soal Referensi:\n"""\n${kisikisi}\n"""\n`;
-  }
-
-  const preview = document.getElementById('gen-prompt-preview');
-  if (preview) preview.textContent = promptText;
-}
-
-async function copyGeneratorPrompt(openGemini) {
-  const text = document.getElementById('gen-prompt-preview').textContent;
-  try {
-    await navigator.clipboard.writeText(text);
-    notify(openGemini ? 'Prompt disalin! Membuka Generator Gemini...' : 'Prompt berhasil disalin!');
-  } catch (e) {
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    document.body.appendChild(ta);
-    ta.select();
-    document.execCommand('copy');
-    document.body.removeChild(ta);
-    notify(openGemini ? 'Prompt disalin! Membuka Generator Gemini...' : 'Prompt berhasil disalin!');
-  }
-
-  if (openGemini) {
-    window.open(GEMINI_GENERATOR_URL, '_blank', 'noopener,noreferrer');
-  }
 }
 
 // --- Settings UI ---
