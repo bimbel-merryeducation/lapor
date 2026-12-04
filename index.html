@@ -14,11 +14,11 @@
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 
 <style>
 :root {
   --primary-grad: linear-gradient(135deg, #6c5ce7 0%, #a29bfe 100%);
+  --gemini-grad: linear-gradient(135deg, #5f27cd 0%, #6c5ce7 55%, #fd79a8 100%);
   --bg-grad: linear-gradient(135deg, #ede7f6 0%, #f8e8f8 45%, #fdeee6 100%);
   --glass-bg: rgba(255, 255, 255, 0.88);
   --glass-border: rgba(255, 255, 255, 0.7);
@@ -208,7 +208,7 @@ body {
 .tabs.is-toggle li[data-target="rekap-absensi-tab"] a { background: linear-gradient(135deg, #d63031, #e17055); }
 .tabs.is-toggle li[data-target="cetak-laporan-tab"] a { background: linear-gradient(135deg, #0984e3, #209cee); }
 .tabs.is-toggle li[data-target="manajemen-siswa-tab"] a { background: linear-gradient(135deg, #3867d6, #4b7bec); }
-.tabs.is-toggle li[data-target="generator-soal-tab"] a { background: linear-gradient(135deg, #6c5ce7, #fd79a8); }
+.tabs.is-toggle li[data-target="generator-soal-tab"] a { background: var(--gemini-grad); }
 
 .tab-content {
   display: none;
@@ -252,6 +252,104 @@ body {
 .kpi-value { font-size: 1.55rem; font-weight: 800; color: var(--text-dark); line-height: 1.15; margin-top: 2px; }
 .kpi-sub { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
 
+/* Banner Generator Soal di Dashboard */
+.dash-gemini-banner {
+  background: var(--gemini-grad);
+  color: #fff;
+  border-radius: 18px;
+  padding: 1.15rem 1.4rem;
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  box-shadow: 0 10px 26px rgba(108, 92, 231, 0.24);
+}
+.dash-gemini-banner .title,
+.dash-gemini-banner .subtitle {
+  color: #fff !important;
+  margin: 0 !important;
+}
+.dash-gemini-banner .subtitle {
+  opacity: 0.92;
+  font-size: 0.84rem !important;
+  margin-top: 3px !important;
+}
+
+/* Panel Tab Generator Soal */
+.gemini-panel-card {
+  background: #ffffff;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid rgba(108, 92, 231, 0.18);
+  box-shadow: 0 12px 32px rgba(95, 39, 205, 0.12);
+}
+.gemini-panel-header {
+  background: var(--gemini-grad);
+  color: #fff;
+  padding: 1rem 1.35rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.gemini-panel-header .title,
+.gemini-panel-header .subtitle {
+  color: #fff !important;
+  margin: 0 !important;
+}
+.gemini-panel-header .subtitle {
+  opacity: 0.92;
+  font-size: 0.82rem !important;
+  margin-top: 2px !important;
+}
+.gemini-panel-body {
+  padding: 2rem 1.5rem;
+  background: linear-gradient(180deg, #faf9ff 0%, #ffffff 100%);
+  text-align: center;
+}
+.gemini-live-badge {
+  width: 68px;
+  height: 68px;
+  border-radius: 20px;
+  background: var(--gemini-grad);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.8rem;
+  margin-bottom: 1rem;
+  box-shadow: 0 12px 26px rgba(108, 92, 231, 0.3);
+}
+.gemini-url-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #f2f0fc;
+  color: #4b3ca7;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  margin: 0.65rem 0 1.25rem;
+  border: 1px solid rgba(108, 92, 231, 0.2);
+  word-break: break-all;
+}
+.gemini-local-frame-wrap {
+  width: 100%;
+  height: 76vh;
+  min-height: 540px;
+  background: #f8f7fc;
+}
+.gemini-local-frame-wrap iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
 /* Tables & Controls */
 .table { background: transparent; font-size: 0.9rem; }
 .table thead th {
@@ -294,203 +392,6 @@ body {
   border-left: 5px solid #f14668 !important;
 }
 
-/* Generator Soal Embedded AI Workspace */
-.gemini-embed-card {
-  background: #ffffff;
-  border-radius: 18px;
-  overflow: hidden;
-  border: 1px solid rgba(108, 92, 231, 0.18);
-  box-shadow: 0 12px 32px rgba(95, 39, 205, 0.12);
-  display: flex;
-  flex-direction: column;
-  height: 78vh;
-  min-height: 580px;
-}
-.gemini-embed-card.is-expanded {
-  position: fixed;
-  inset: 12px;
-  z-index: 999;
-  height: auto;
-  min-height: 0;
-  margin: 0;
-}
-.gemini-embed-toolbar {
-  background: linear-gradient(135deg, #5f27cd 0%, #6c5ce7 55%, #fd79a8 100%);
-  color: #fff;
-  padding: 0.9rem 1.25rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 10px;
-  flex-shrink: 0;
-}
-.gemini-embed-toolbar .title,
-.gemini-embed-toolbar .subtitle {
-  color: #fff !important;
-  margin: 0 !important;
-}
-.gemini-embed-toolbar .subtitle {
-  opacity: 0.92;
-  font-size: 0.8rem !important;
-  margin-top: 2px !important;
-}
-.gen-chat-body {
-  flex: 1;
-  overflow-y: auto;
-  padding: 1.25rem;
-  background: #f9f8fe;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-.gen-welcome {
-  margin: auto;
-  max-width: 680px;
-  text-align: center;
-  padding: 1.5rem 1rem;
-}
-.gen-welcome-icon {
-  width: 60px;
-  height: 60px;
-  border-radius: 18px;
-  background: linear-gradient(135deg, #6c5ce7, #fd79a8);
-  color: #fff;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.6rem;
-  margin-bottom: 0.9rem;
-  box-shadow: 0 10px 24px rgba(108, 92, 231, 0.25);
-}
-.gen-chips {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 1rem;
-}
-.gen-chip {
-  background: #fff;
-  border: 1px solid rgba(108, 92, 231, 0.25);
-  color: #4b3ca7;
-  font-size: 0.8rem;
-  font-weight: 600;
-  padding: 0.48rem 0.9rem;
-  border-radius: 999px;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-.gen-chip:hover {
-  background: #6c5ce7;
-  color: #fff;
-  border-color: #6c5ce7;
-  transform: translateY(-1px);
-}
-.gen-msg {
-  display: flex;
-  flex-direction: column;
-  max-width: 92%;
-}
-.gen-msg.is-user {
-  align-self: flex-end;
-  align-items: flex-end;
-}
-.gen-msg.is-ai {
-  align-self: flex-start;
-  align-items: flex-start;
-  width: 100%;
-  max-width: 100%;
-}
-.gen-bubble {
-  padding: 0.9rem 1.15rem;
-  border-radius: 16px;
-  font-size: 0.92rem;
-  line-height: 1.65;
-  word-break: break-word;
-}
-.gen-msg.is-user .gen-bubble {
-  background: linear-gradient(135deg, #6c5ce7, #7d6ff0);
-  color: #fff;
-  border-bottom-right-radius: 4px;
-  box-shadow: 0 6px 16px rgba(108, 92, 231, 0.22);
-}
-.gen-msg.is-ai .gen-bubble {
-  background: #fff;
-  color: var(--text-dark);
-  border: 1px solid rgba(108, 92, 231, 0.14);
-  border-bottom-left-radius: 4px;
-  box-shadow: 0 4px 14px rgba(34, 38, 61, 0.05);
-  width: 100%;
-}
-.gen-ai-content h1, .gen-ai-content h2, .gen-ai-content h3, .gen-ai-content h4 {
-  font-weight: 700;
-  color: #2c2459;
-  margin: 0.85rem 0 0.4rem;
-}
-.gen-ai-content p { margin-bottom: 0.55rem; }
-.gen-ai-content ul, .gen-ai-content ol { margin: 0.4rem 0 0.75rem 1.35rem; }
-.gen-ai-content li { margin-bottom: 0.25rem; }
-.gen-ai-content table {
-  width: 100%;
-  border-collapse: collapse;
-  margin: 0.75rem 0;
-  font-size: 0.84rem;
-  display: block;
-  overflow-x: auto;
-}
-.gen-ai-content th, .gen-ai-content td {
-  border: 1px solid #e1e0ef;
-  padding: 6px 10px;
-  text-align: left;
-}
-.gen-ai-content th {
-  background: #f2f0fc;
-  font-weight: 700;
-}
-.gen-ai-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 0.75rem;
-  padding-top: 0.65rem;
-  border-top: 1px dashed rgba(108, 92, 231, 0.2);
-}
-.gen-chat-footer {
-  background: #fff;
-  border-top: 1px solid rgba(108, 92, 231, 0.14);
-  padding: 0.85rem 1.1rem;
-  flex-shrink: 0;
-}
-.gen-input-row {
-  display: flex;
-  align-items: flex-end;
-  gap: 8px;
-}
-.gen-input-row textarea {
-  flex: 1;
-  min-height: 44px;
-  max-height: 130px;
-  resize: none;
-  padding: 0.65rem 0.9rem;
-  border-radius: 12px;
-  border: 1px solid rgba(108, 92, 231, 0.25);
-  font-family: inherit;
-  font-size: 0.9rem;
-  outline: none;
-  background: #faf9ff;
-}
-.gen-input-row textarea:focus {
-  border-color: #6c5ce7;
-  background: #fff;
-  box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.14);
-}
-.gen-drop-active {
-  outline: 3px dashed #6c5ce7;
-  outline-offset: -8px;
-  background: rgba(108, 92, 231, 0.06) !important;
-}
-
 /* PRINT LAYOUT */
 @media print {
   body { background: white !important; padding: 0 !important; margin: 0 !important; }
@@ -515,8 +416,6 @@ body {
   .kpi-card { padding: 0.9rem; gap: 10px; }
   .kpi-icon { width: 40px; height: 40px; font-size: 1rem; }
   .kpi-value { font-size: 1.25rem; }
-  .gemini-embed-card { height: 76vh; min-height: 490px; }
-  .gen-chat-body { padding: 0.85rem; }
 }
 </style>
 </head>
@@ -622,6 +521,25 @@ body {
         <div>
           <h2 class="title is-4 mb-1">Informasi Paket Les & Analitik</h2>
           <p class="is-size-7 has-text-grey" id="dashboard-date-label"></p>
+        </div>
+      </div>
+
+      <!-- Widget Generator Soal Tersemat di Dasbor -->
+      <div class="dash-gemini-banner no-print">
+        <div class="is-flex is-align-items-center" style="gap: 14px;">
+          <div style="width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,0.22);display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0;">
+            <i class="fas fa-wand-magic-sparkles"></i>
+          </div>
+          <div>
+            <h3 class="title is-5">Generator Pembuat Soal Otomatis (Gemini)</h3>
+            <p class="subtitle is-7">Buat soal sesuai kisi-kisi atau file soal yang diunggah secara cepat.</p>
+          </div>
+        </div>
+        <div class="buttons mb-0">
+          <button type="button" class="button is-white has-text-weight-bold" style="color: #5f27cd;" onclick="openGeminiGeneratorWindow()">
+            <span class="icon"><i class="fas fa-rocket"></i></span>
+            <span>Buka Generator Soal</span>
+          </button>
         </div>
       </div>
 
@@ -956,65 +874,67 @@ body {
       </div>
     </div>
 
-    <!-- TAB 9: GENERATOR SOAL AI LANGSUNG DI DALAM APLIKASI -->
+    <!-- TAB 9: GENERATOR SOAL (LINK GEMINI TERINTEGRASI) -->
     <div id="generator-soal-tab" class="tab-content">
-      <div class="gemini-embed-card" id="gemini-embed-card">
-        <div class="gemini-embed-toolbar">
+      <div class="gemini-panel-card">
+        <div class="gemini-panel-header">
           <div>
             <h2 class="title is-5"><i class="fas fa-wand-magic-sparkles mr-2"></i>Generator Pembuat Soal Otomatis</h2>
-            <p class="subtitle is-7">Unggah kisi-kisi atau contoh soal (PDF, Foto, TXT) lalu buat soal langsung di sini.</p>
+            <p class="subtitle is-7">Terhubung langsung ke Generator Soal Gemini Anda.</p>
           </div>
           <div class="buttons are-small mb-0">
-            <button class="button is-white is-outlined" onclick="resetGeneratorChat()" title="Mulai percakapan baru">
-              <span class="icon"><i class="fas fa-rotate-right"></i></span>
-              <span class="is-hidden-mobile">Chat Baru</span>
+            <button type="button" class="button is-white is-outlined" id="btn-toggle-local-embed" onclick="toggleLocalEmbedMode()" title="Tampilkan file generator.html di dalam halaman jika sudah diunggah ke GitHub">
+              <span class="icon"><i class="fas fa-window-maximize"></i></span>
+              <span>Mode Embed Lokal</span>
             </button>
-            <button class="button is-white is-outlined" id="btn-expand-generator" onclick="toggleExpandGenerator()" title="Perbesar layar">
-              <span class="icon"><i class="fas fa-expand"></i></span>
-              <span class="is-hidden-mobile">Layar Penuh</span>
-            </button>
-            <a href="https://share.gemini.google/jlyRW609ki1N" target="_blank" rel="noopener noreferrer" class="button is-white has-text-weight-semibold" style="color: #5f27cd;" title="Buka Gem Gemini di tab baru">
+            <a href="https://share.gemini.google/jlyRW609ki1N" target="_blank" rel="noopener noreferrer" class="button is-white has-text-weight-semibold" style="color: #5f27cd;">
               <span class="icon"><i class="fas fa-up-right-from-square"></i></span>
-              <span class="is-hidden-mobile">Link Gemini</span>
+              <span>Buka Tab Penuh</span>
             </a>
           </div>
         </div>
 
-        <div class="gen-chat-body" id="gen-chat-body">
-          <div class="gen-welcome" id="gen-welcome">
-            <div class="gen-welcome-icon"><i class="fas fa-wand-magic-sparkles"></i></div>
-            <h3 class="title is-5 mb-2">Siap Membuat Soal Otomatis</h3>
-            <p class="is-size-7 has-text-grey">Klik tombol <strong>klip (<i class="fas fa-paperclip"></i>)</strong> atau seret file kisi-kisi / foto contoh soal ke area ini, lalu ketik jumlah dan jenis soal yang diinginkan.</p>
-            <div class="gen-chips">
-              <button type="button" class="gen-chip" onclick="useQuickPrompt('Buatkan 10 soal pilihan ganda (A-D) sesuai kisi-kisi/file yang saya unggah, lengkap dengan kunci jawaban dan pembahasannya.')">10 Soal PG + Kunci &amp; Pembahasan</button>
-              <button type="button" class="gen-chip" onclick="useQuickPrompt('Buatkan 5 soal uraian HOTS sesuai materi/file ini beserta rubrik jawaban lengkap.')">5 Soal Uraian HOTS</button>
-              <button type="button" class="gen-chip" onclick="useQuickPrompt('Buatkan soal variasi baru (angka dan kasus berbeda) yang setara dengan contoh soal pada file ini, lengkap dengan kunci jawaban.')">Variasi dari Contoh Soal</button>
-              <button type="button" class="gen-chip" onclick="useQuickPrompt('Buatkan 10 soal latihan Matematika SD Kelas 5 materi Pecahan (PG A-D), lengkapi tabel kisi-kisi dan kunci jawaban.')">Contoh: 10 Soal Matematika SD</button>
-            </div>
+        <!-- Mode Utama: Auto-Launch App Window (Anti Blokir X-Frame Google) -->
+        <div class="gemini-panel-body" id="gemini-launcher-view">
+          <div class="gemini-live-badge"><i class="fas fa-wand-magic-sparkles"></i></div>
+          <h3 class="title is-4 mb-2">Generator Soal Gemini Siap Digunakan</h3>
+          <p class="is-size-6 has-text-grey mx-auto" style="max-width: 620px;" id="gemini-launch-status">
+            Jendela Generator Soal Gemini dibuka otomatis saat Anda memilih menu ini agar unggah kisi-kisi dan contoh soal berjalan lancar tanpa diblokir keamanan browser.
+          </p>
+
+          <div class="gemini-url-chip">
+            <i class="fas fa-link"></i>
+            <span>https://share.gemini.google/jlyRW609ki1N</span>
           </div>
+
+          <div class="buttons is-centered mb-4">
+            <button type="button" class="button is-primary is-medium" onclick="openGeminiGeneratorWindow()">
+              <span class="icon"><i class="fas fa-external-link-alt"></i></span>
+              <span>Fokus / Buka Jendela Generator</span>
+            </button>
+            <a href="https://share.gemini.google/jlyRW609ki1N" target="_blank" rel="noopener noreferrer" class="button is-light is-medium">
+              <span class="icon"><i class="fas fa-globe"></i></span>
+              <span>Buka di Tab Baru</span>
+            </a>
+          </div>
+
+          <div class="is-flex is-justify-content-center mb-4">
+            <label class="checkbox is-size-7 has-text-grey-dark">
+              <input type="checkbox" id="chk-auto-open-gemini" checked onchange="saveAutoOpenPref(this.checked)">
+              Buka otomatis setiap kali tab <strong>Generator Soal</strong> diklik
+            </label>
+          </div>
+
+          <article class="message is-link is-small mx-auto has-text-left" style="max-width: 660px;">
+            <div class="message-body">
+              <strong>Tips agar tampil penuh di dalam kotak halaman ini:</strong> Google memblokir embed langsung dari alamat <code>share.gemini.google</code>. Jika generator tersebut dibuat dari <em>Gemini Canvas</em>, Anda cukup menyalin kode HTML-nya dan menyimpannya sebagai file baru bernama <code>generator.html</code> di repositori GitHub yang sama, lalu klik tombol <strong>Mode Embed Lokal</strong> di pojok kanan atas.
+            </div>
+          </article>
         </div>
 
-        <div class="gen-chat-footer">
-          <div id="gen-attach-preview" class="mb-2" style="display:none;">
-            <span class="tag is-link is-light is-medium is-rounded">
-              <i class="fas fa-file-alt mr-2"></i>
-              <span id="gen-attach-name"></span>
-              <button type="button" class="delete is-small ml-2" onclick="clearGenAttachment()"></button>
-            </span>
-          </div>
-
-          <div class="gen-input-row">
-            <input type="file" id="gen-file-input" style="display:none;" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.csv" onchange="handleGenAttachment(this.files[0])">
-            <button type="button" class="button is-light" style="height: 44px;" onclick="document.getElementById('gen-file-input').click()" title="Upload Kisi-Kisi / Foto Soal (PDF, JPG, PNG, TXT)">
-              <span class="icon has-text-link"><i class="fas fa-paperclip"></i></span>
-            </button>
-            <textarea id="gen-prompt-input" rows="1" placeholder="Ketik perintah soal (misal: Buatkan 10 soal PG kelas 6 dari file ini + kunci)..."></textarea>
-            <button type="button" id="gen-send-btn" class="button is-primary" style="height: 44px; padding: 0 1.15rem;" onclick="sendGeneratorPrompt()">
-              <span class="icon"><i class="fas fa-paper-plane"></i></span>
-              <span class="is-hidden-mobile">Buat Soal</span>
-            </button>
-          </div>
-          <p class="is-size-7 has-text-grey mt-1">Mendukung upload PDF, Foto/Gambar soal (JPG, PNG, WEBP), dan TXT (maks. 8 MB). Tekan Enter untuk kirim, Shift+Enter untuk baris baru.</p>
+        <!-- Mode Embed Lokal (Jika file generator.html tersedia di repo GitHub yang sama) -->
+        <div class="gemini-local-frame-wrap" id="gemini-local-view" style="display:none;">
+          <iframe id="gemini-local-frame" title="Generator Soal Lokal" allow="clipboard-read; clipboard-write; fullscreen"></iframe>
         </div>
       </div>
     </div>
@@ -1075,8 +995,10 @@ body {
 
 <script>
 // =================================================================
-// URL WEB APP GOOGLE APPS SCRIPT
-const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwvmZ2Tb2miWmsVO8kCHcKKJ3vthO8Gwwk-CRhd-DYHDHG7RtMcV0exO8PF1R-ldigIew/exec';
+// URL WEB APP GOOGLE APPS SCRIPT & GENERATOR SOAL GEMINI
+const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbz16sQ594SHIOTZ2E5V-_udFOLQd9MkdAdxO1HHVIXjxSyaPywgpvbAXizC3udbhoXolQ/exec';
+const GEMINI_GENERATOR_URL = 'https://share.gemini.google/jlyRW609ki1N';
+const LOCAL_GENERATOR_FILE = 'generator.html';
 // =================================================================
 
 var appData = {};
@@ -1084,12 +1006,8 @@ var filteredSiswa = [];
 var currentUser = null;
 var syncInterval = null;
 var isSyncing = false;
-
-// State Generator Soal AI
-var genHistory = [];
-var genResponses = [];
-var genPendingFile = null;
-var genIsBusy = false;
+var geminiPopupWin = null;
+var isLocalEmbedActive = false;
 
 let chartMingguan, chartBulanan, cetakNilaiChart;
 
@@ -1126,27 +1044,6 @@ function escapeHtml(str) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
-}
-
-function sanitizeRenderedHtml(html) {
-  const tpl = document.createElement('template');
-  tpl.innerHTML = html;
-  tpl.content.querySelectorAll('script, iframe, object, embed, link, style').forEach(el => el.remove());
-  tpl.content.querySelectorAll('*').forEach(el => {
-    [...el.attributes].forEach(attr => {
-      if (attr.name.toLowerCase().startsWith('on') || attr.value.toLowerCase().includes('javascript:')) {
-        el.removeAttribute(attr.name);
-      }
-    });
-  });
-  return tpl.innerHTML;
-}
-
-function renderMarkdownSafe(mdText) {
-  if (typeof marked !== 'undefined' && marked.parse) {
-    return sanitizeRenderedHtml(marked.parse(mdText || ''));
-  }
-  return escapeHtml(mdText || '').replace(/\n/g, '<br>');
 }
 
 function setSyncStatus(syncing, customLabel) {
@@ -1187,43 +1084,78 @@ function readLocalCache(username) {
   }
 }
 
+// --- GENERATOR SOAL LAUNCHER & LOCAL EMBED ---
+function saveAutoOpenPref(val) {
+  localStorage.setItem('me_auto_open_gemini', val ? '1' : '0');
+}
+
+function isAutoOpenEnabled() {
+  const saved = localStorage.getItem('me_auto_open_gemini');
+  return saved === null ? true : saved === '1';
+}
+
+function openGeminiGeneratorWindow() {
+  const w = Math.min(1150, Math.round(window.screen.availWidth * 0.9));
+  const h = Math.min(820, Math.round(window.screen.availHeight * 0.9));
+  const left = Math.max(0, Math.round((window.screen.availWidth - w) / 2));
+  const top = Math.max(0, Math.round((window.screen.availHeight - h) / 2));
+
+  try {
+    if (geminiPopupWin && !geminiPopupWin.closed) {
+      geminiPopupWin.focus();
+    } else {
+      geminiPopupWin = window.open(
+        GEMINI_GENERATOR_URL,
+        'MerryEducationGeneratorSoal',
+        `width=${w},height=${h},left=${left},top=${top},resizable=yes,scrollbars=yes`
+      );
+    }
+
+    const statusEl = document.getElementById('gemini-launch-status');
+    if (geminiPopupWin && !geminiPopupWin.closed) {
+      if (statusEl) {
+        statusEl.textContent = 'Generator Soal Gemini sedang aktif di jendela aplikasi. Klik tombol di bawah kapan saja untuk menampilkannya kembali ke depan.';
+      }
+    } else {
+      if (statusEl) {
+        statusEl.textContent = 'Browser memblokir jendela otomatis. Silakan klik tombol "Buka di Tab Baru" di bawah ini.';
+      }
+      notify('Izinkan pop-up atau klik "Buka di Tab Baru".', 'info');
+    }
+  } catch (e) {
+    window.open(GEMINI_GENERATOR_URL, '_blank', 'noopener,noreferrer');
+  }
+}
+
+function toggleLocalEmbedMode() {
+  const launcherView = document.getElementById('gemini-launcher-view');
+  const localView = document.getElementById('gemini-local-view');
+  const frame = document.getElementById('gemini-local-frame');
+  const btn = document.getElementById('btn-toggle-local-embed');
+
+  isLocalEmbedActive = !isLocalEmbedActive;
+  if (isLocalEmbedActive) {
+    launcherView.style.display = 'none';
+    localView.style.display = 'block';
+    if (!frame.getAttribute('src')) {
+      frame.src = LOCAL_GENERATOR_FILE;
+    }
+    btn.innerHTML = '<span class="icon"><i class="fas fa-link"></i></span><span>Mode Link Gemini</span>';
+  } else {
+    localView.style.display = 'none';
+    launcherView.style.display = 'block';
+    btn.innerHTML = '<span class="icon"><i class="fas fa-window-maximize"></i></span><span>Mode Embed Lokal</span>';
+  }
+}
+
 document.addEventListener('DOMContentLoaded', function() {
   const dateEl = document.getElementById('dashboard-date-label');
   if (dateEl) {
     dateEl.textContent = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   }
 
-  // Setup Generator Chat Input & Drag-Drop File
-  const promptInput = document.getElementById('gen-prompt-input');
-  if (promptInput) {
-    promptInput.addEventListener('keydown', function(e) {
-      if (e.key === 'Enter' && !e.shiftKey) {
-        e.preventDefault();
-        sendGeneratorPrompt();
-      }
-    });
-    promptInput.addEventListener('input', function() {
-      this.style.height = '44px';
-      this.style.height = Math.min(this.scrollHeight, 130) + 'px';
-    });
-  }
-
-  const chatBody = document.getElementById('gen-chat-body');
-  if (chatBody) {
-    ['dragenter', 'dragover'].forEach(evt => chatBody.addEventListener(evt, e => {
-      e.preventDefault();
-      chatBody.classList.add('gen-drop-active');
-    }));
-    ['dragleave', 'drop'].forEach(evt => chatBody.addEventListener(evt, e => {
-      e.preventDefault();
-      chatBody.classList.remove('gen-drop-active');
-    }));
-    chatBody.addEventListener('drop', e => {
-      if (e.dataTransfer && e.dataTransfer.files.length > 0) {
-        handleGenAttachment(e.dataTransfer.files[0]);
-      }
-    });
-  }
+  const chkAuto = document.getElementById('chk-auto-open-gemini');
+  if (chkAuto) chkAuto.checked = isAutoOpenEnabled();
 
   // Auto-restore sesi & render instan dari cache lokal
   const sessionStr = localStorage.getItem('bi_session');
@@ -1246,10 +1178,18 @@ document.addEventListener('DOMContentLoaded', function() {
     el.addEventListener('click', () => {
       document.querySelector('.tabs li.is-active').classList.remove('is-active');
       el.classList.add('is-active');
-      const target = document.getElementById(el.dataset.target);
+      const targetId = el.dataset.target;
+      const target = document.getElementById(targetId);
       document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('is-active'));
       target.classList.add('is-active');
-      renderActiveTab(el.dataset.target);
+
+      if (targetId === 'generator-soal-tab') {
+        if (!isLocalEmbedActive && isAutoOpenEnabled()) {
+          openGeminiGeneratorWindow();
+        }
+        return;
+      }
+      renderActiveTab(targetId);
     });
   });
 
@@ -1287,238 +1227,6 @@ function renderActiveTab(targetId) {
   if (targetId === 'cetak-laporan-tab') renderCetakLaporanTab();
 }
 
-// =================================================================
-// GENERATOR SOAL AI (EMBEDDED WORKSPACE)
-// =================================================================
-function toggleExpandGenerator() {
-  const card = document.getElementById('gemini-embed-card');
-  const btn = document.getElementById('btn-expand-generator');
-  if (!card) return;
-  const expanded = card.classList.toggle('is-expanded');
-  if (btn) {
-    btn.innerHTML = expanded
-      ? '<span class="icon"><i class="fas fa-compress"></i></span><span class="is-hidden-mobile">Kecilkan</span>'
-      : '<span class="icon"><i class="fas fa-expand"></i></span><span class="is-hidden-mobile">Layar Penuh</span>';
-  }
-}
-
-function handleGenAttachment(file) {
-  if (!file) return;
-  if (file.size > 8 * 1024 * 1024) {
-    return notify('Ukuran file maksimal 8 MB!', 'error');
-  }
-  const ext = file.name.split('.').pop().toLowerCase();
-  const allowedExt = ['pdf', 'png', 'jpg', 'jpeg', 'webp', 'txt', 'csv'];
-  if (!allowedExt.includes(ext)) {
-    return notify('Format didukung: PDF, JPG, PNG, WEBP, TXT, CSV.', 'warning');
-  }
-
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    const base64 = e.target.result.split(',')[1];
-    let mime = file.type;
-    if (!mime) {
-      if (ext === 'pdf') mime = 'application/pdf';
-      else if (ext === 'txt' || ext === 'csv') mime = 'text/plain';
-      else if (ext === 'png') mime = 'image/png';
-      else mime = 'image/jpeg';
-    }
-    genPendingFile = { fileName: file.name, mimeType: mime, fileData: base64 };
-    document.getElementById('gen-attach-name').textContent = file.name;
-    document.getElementById('gen-attach-preview').style.display = 'block';
-    notify(`File "${file.name}" siap diproses!`);
-  };
-  reader.readAsDataURL(file);
-}
-
-function clearGenAttachment() {
-  genPendingFile = null;
-  const inp = document.getElementById('gen-file-input');
-  if (inp) inp.value = '';
-  document.getElementById('gen-attach-preview').style.display = 'none';
-}
-
-function useQuickPrompt(text) {
-  const inp = document.getElementById('gen-prompt-input');
-  if (!inp) return;
-  inp.value = text;
-  inp.focus();
-  inp.style.height = '44px';
-  inp.style.height = Math.min(inp.scrollHeight, 130) + 'px';
-}
-
-function resetGeneratorChat() {
-  genHistory = [];
-  genResponses = [];
-  clearGenAttachment();
-  const body = document.getElementById('gen-chat-body');
-  body.innerHTML = `
-    <div class="gen-welcome" id="gen-welcome">
-      <div class="gen-welcome-icon"><i class="fas fa-wand-magic-sparkles"></i></div>
-      <h3 class="title is-5 mb-2">Siap Membuat Soal Otomatis</h3>
-      <p class="is-size-7 has-text-grey">Klik tombol <strong>klip (<i class="fas fa-paperclip"></i>)</strong> atau seret file kisi-kisi / foto contoh soal ke area ini, lalu ketik jumlah dan jenis soal yang diinginkan.</p>
-      <div class="gen-chips">
-        <button type="button" class="gen-chip" onclick="useQuickPrompt('Buatkan 10 soal pilihan ganda (A-D) sesuai kisi-kisi/file yang saya unggah, lengkap dengan kunci jawaban dan pembahasannya.')">10 Soal PG + Kunci &amp; Pembahasan</button>
-        <button type="button" class="gen-chip" onclick="useQuickPrompt('Buatkan 5 soal uraian HOTS sesuai materi/file ini beserta rubrik jawaban lengkap.')">5 Soal Uraian HOTS</button>
-        <button type="button" class="gen-chip" onclick="useQuickPrompt('Buatkan soal variasi baru (angka dan kasus berbeda) yang setara dengan contoh soal pada file ini, lengkap dengan kunci jawaban.')">Variasi dari Contoh Soal</button>
-        <button type="button" class="gen-chip" onclick="useQuickPrompt('Buatkan 10 soal latihan Matematika SD Kelas 5 materi Pecahan (PG A-D), lengkapi tabel kisi-kisi dan kunci jawaban.')">Contoh: 10 Soal Matematika SD</button>
-      </div>
-    </div>
-  `;
-}
-
-async function sendGeneratorPrompt() {
-  if (genIsBusy) return;
-  const inp = document.getElementById('gen-prompt-input');
-  const promptText = inp.value.trim();
-  const fileObj = genPendingFile;
-
-  if (!promptText && !fileObj) {
-    return notify('Ketik perintah atau unggah file kisi-kisi/soal dulu!', 'warning');
-  }
-
-  const welcome = document.getElementById('gen-welcome');
-  if (welcome) welcome.remove();
-
-  const body = document.getElementById('gen-chat-body');
-
-  // Tampilkan bubble pesan user
-  const userDiv = document.createElement('div');
-  userDiv.className = 'gen-msg is-user';
-  const fileTag = fileObj
-    ? `<div class="mb-2"><span class="tag is-white is-rounded is-small has-text-weight-semibold" style="color:#5f27cd;"><i class="fas fa-paperclip mr-1"></i>${escapeHtml(fileObj.fileName)}</span></div>`
-    : '';
-  userDiv.innerHTML = `<div class="gen-bubble">${fileTag}${escapeHtml(promptText || 'Buatkan soal sesuai file yang saya unggah.').replace(/\n/g, '<br>')}</div>`;
-  body.appendChild(userDiv);
-
-  // Tampilkan bubble loading AI
-  const loadDiv = document.createElement('div');
-  loadDiv.className = 'gen-msg is-ai';
-  loadDiv.innerHTML = `<div class="gen-bubble"><i class="fas fa-spinner fa-spin mr-2" style="color:#6c5ce7;"></i><em>Sedang menganalisis kisi-kisi & menyusun soal...</em></div>`;
-  body.appendChild(loadDiv);
-  body.scrollTop = body.scrollHeight;
-
-  inp.value = '';
-  inp.style.height = '44px';
-  clearGenAttachment();
-
-  genIsBusy = true;
-  const sendBtn = document.getElementById('gen-send-btn');
-  sendBtn.classList.add('is-loading');
-
-  try {
-    const payload = {
-      prompt: promptText,
-      history: genHistory.slice(-6)
-    };
-    if (fileObj) {
-      payload.fileName = fileObj.fileName;
-      payload.mimeType = fileObj.mimeType;
-      payload.fileData = fileObj.fileData;
-    }
-
-    const res = await apiCall('generateSoalAI', payload);
-    if (res.error) throw new Error(res.error);
-
-    const rawReply = res.reply || '';
-    const renderedHtml = renderMarkdownSafe(rawReply);
-    const respIdx = genResponses.push({ raw: rawReply, html: renderedHtml }) - 1;
-
-    genHistory.push({
-      role: 'user',
-      text: (fileObj ? `[File: ${fileObj.fileName}] ` : '') + (promptText || 'Buatkan soal dari file yang diunggah.')
-    });
-    genHistory.push({ role: 'model', text: rawReply });
-
-    loadDiv.innerHTML = `
-      <div class="gen-bubble">
-        <div class="gen-ai-content">${renderedHtml}</div>
-        <div class="gen-ai-actions">
-          <button type="button" class="button is-small is-light" onclick="copyGenResponse(${respIdx})"><span class="icon"><i class="fas fa-copy"></i></span><span>Salin</span></button>
-          <button type="button" class="button is-small is-info is-light" onclick="downloadGenWord(${respIdx})"><span class="icon"><i class="fas fa-file-word"></i></span><span>Download Word</span></button>
-          <button type="button" class="button is-small is-primary is-light" onclick="printGenResponse(${respIdx})"><span class="icon"><i class="fas fa-print"></i></span><span>Cetak / PDF</span></button>
-        </div>
-      </div>
-    `;
-  } catch (err) {
-    loadDiv.innerHTML = `
-      <div class="gen-bubble has-background-danger-light has-text-danger">
-        <strong><i class="fas fa-exclamation-circle mr-1"></i> Gagal memproses:</strong><br>${escapeHtml(err.message)}
-      </div>
-    `;
-  } finally {
-    genIsBusy = false;
-    sendBtn.classList.remove('is-loading');
-    body.scrollTop = body.scrollHeight;
-  }
-}
-
-async function copyGenResponse(idx) {
-  const item = genResponses[idx];
-  if (!item) return;
-  try {
-    await navigator.clipboard.writeText(item.raw);
-    notify('Soal berhasil disalin!');
-  } catch (e) {
-    const ta = document.createElement('textarea');
-    ta.value = item.raw;
-    document.body.appendChild(ta);
-    ta.select();
-    document.execCommand('copy');
-    document.body.removeChild(ta);
-    notify('Soal berhasil disalin!');
-  }
-}
-
-function downloadGenWord(idx) {
-  const item = genResponses[idx];
-  if (!item) return;
-  const docHtml = `
-    <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
-    <head><meta charset="utf-8"><title>Soal Merry Education</title>
-    <style>
-      body { font-family: Arial, sans-serif; font-size: 11pt; line-height: 1.5; color: #000; }
-      table { border-collapse: collapse; width: 100%; margin: 10px 0; }
-      th, td { border: 1px solid #333; padding: 6px; }
-      th { background: #f0f0f0; }
-    </style></head>
-    <body>${item.html}</body></html>
-  `;
-  const blob = new Blob(['\ufeff', docHtml], { type: 'application/msword' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `Soal_Merry_Education_${toLocalDateKey(new Date())}.doc`;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
-}
-
-function printGenResponse(idx) {
-  const item = genResponses[idx];
-  if (!item) return;
-  const win = window.open('', '_blank', 'width=900,height=700');
-  if (!win) return notify('Izinkan pop-up browser untuk mencetak soal.', 'warning');
-  win.document.write(`
-    <!DOCTYPE html>
-    <html lang="id"><head><meta charset="utf-8"><title>Cetak Soal | Merry Education</title>
-    <style>
-      body { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11pt; line-height: 1.55; color: #111; padding: 24px 32px; }
-      h1, h2, h3, h4 { margin: 12px 0 6px; color: #111; }
-      table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 10pt; }
-      th, td { border: 1px solid #333; padding: 6px 8px; text-align: left; }
-      th { background: #f2f2f2; }
-      @page { size: A4; margin: 15mm; }
-    </style></head>
-    <body>${item.html}<script>window.onload = function(){ window.print(); };<\/script></body></html>
-  `);
-  win.document.close();
-}
-
-// =================================================================
-// API & LOGIN CEPAT
-// =================================================================
 async function apiCall(action, payload = {}) {
   const bodyData = { action: action, payload: payload };
   if (currentUser) bodyData.username = currentUser.username;
@@ -1530,6 +1238,7 @@ async function apiCall(action, payload = {}) {
   return response.json();
 }
 
+// --- LOGIN CEPAT (1x Round-Trip: Login + Load Data sekaligus) ---
 async function initLogin() {
   const un = document.getElementById('login-username').value.trim();
   const pw = document.getElementById('login-password').value.trim();
