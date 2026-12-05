@@ -615,7 +615,7 @@ body {
         </div>
         <div class="column is-half-desktop is-full-tablet">
           <div class="box" style="height: 100%;">
-            <h3 class="subtitle is-6 has-text-weight-bold has-text-danger"><i class="fas fa-exclamation-triangle mr-1"></i> Peringatan Kehadiran (&lt; 70%)</h3>
+            <h3 class="subtitle is-6 has-text-weight-bold has-text-danger"><i class="fas fa-exclamation-triangle mr-1"></i> Peringatan Kehadiran (< 70%)</h3>
             <p class="is-size-7 has-text-grey mb-2">Daftar siswa yang perlu diingatkan untuk didatangkan les.</p>
             <div class="table-container">
               <table class="table is-fullwidth is-striped is-hoverable" id="tabel-peringatan-kehadiran">
@@ -855,7 +855,7 @@ body {
             </select></div>
           </div>
           <div class="column is-8"><label class="label">Username Guru Pengampu (Pisahkan dg koma)</label><input class="input" type="text" id="ns-guru" placeholder="guru1, guru2"></div>
-          <div class="column is-4"><label class="label">&nbsp;</label><button class="button is-primary is-fullwidth" onclick="submitNewSiswa(this)">Simpan Siswa</button></div>
+          <div class="column is-4"><label class="label"> </label><button class="button is-primary is-fullwidth" onclick="submitNewSiswa(this)">Simpan Siswa</button></div>
         </div>
       </div>
 
@@ -996,7 +996,7 @@ body {
 <script>
 // =================================================================
 // URL WEB APP GOOGLE APPS SCRIPT & GENERATOR SOAL GEMINI
-const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbz16sQ594SHIOTZ2E5V-_udFOLQd9MkdAdxO1HHVIXjxSyaPywgpvbAXizC3udbhoXolQ/exec';
+const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxMKV2Q2odrqZdw8h1WCoK3s1KnMNfbowgu5QzWKynnfZrSpFL3cVTGdKNm5XGcqVw9/exec';
 const GEMINI_GENERATOR_URL = 'https://share.gemini.google/jlyRW609ki1N';
 const LOCAL_GENERATOR_FILE = 'generator.html';
 // =================================================================
@@ -1039,11 +1039,11 @@ function formatTanggalID(dateInput) {
 
 function escapeHtml(str) {
   return String(str === null || str === undefined ? '' : str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
+    .replace(/&/g, '&')
+    .replace(/</g, '<')
+    .replace(/>/g, '>')
+    .replace(/"/g, '"')
+    .replace(/'/g, ''');
 }
 
 function setSyncStatus(syncing, customLabel) {
@@ -1445,7 +1445,7 @@ function renderDashboardPaket() {
     }
   });
   if (warningCount === 0) {
-    tbPeringatan.innerHTML = '<tr><td colspan="3" class="has-text-centered has-text-success">Semua siswa memiliki tingkat kehadiran baik (&ge; 70%)</td></tr>';
+    tbPeringatan.innerHTML = '<tr><td colspan="3" class="has-text-centered has-text-success">Semua siswa memiliki tingkat kehadiran baik (≥ 70%)</td></tr>';
   }
 }
 
