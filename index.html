@@ -284,16 +284,25 @@ body {
   overflow: hidden;
   border: 1px solid rgba(108, 92, 231, 0.18);
   box-shadow: 0 12px 32px rgba(95, 39, 205, 0.12);
+  display: flex;
+  flex-direction: column;
+}
+.gemini-panel-card.is-expanded {
+  position: fixed;
+  inset: 12px;
+  z-index: 999;
+  margin: 0;
 }
 .gemini-panel-header {
   background: var(--gemini-grad);
   color: #fff;
-  padding: 1rem 1.35rem;
+  padding: 0.95rem 1.35rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 12px;
+  flex-shrink: 0;
 }
 .gemini-panel-header .title,
 .gemini-panel-header .subtitle {
@@ -338,16 +347,40 @@ body {
   word-break: break-all;
 }
 .gemini-local-frame-wrap {
+  position: relative;
   width: 100%;
-  height: 76vh;
-  min-height: 540px;
+  height: 78vh;
+  min-height: 580px;
   background: #f8f7fc;
+}
+.gemini-panel-card.is-expanded .gemini-local-frame-wrap {
+  flex: 1;
+  height: auto;
+  min-height: 0;
 }
 .gemini-local-frame-wrap iframe {
   width: 100%;
   height: 100%;
   border: 0;
   display: block;
+}
+.gemini-frame-loader {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: #f8f7fc;
+  color: var(--text-muted);
+  z-index: 2;
+  transition: opacity 0.25s ease;
+}
+.gemini-frame-loader.is-done {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
 }
 
 /* Tables & Controls */
@@ -416,6 +449,7 @@ body {
   .kpi-card { padding: 0.9rem; gap: 10px; }
   .kpi-icon { width: 40px; height: 40px; font-size: 1rem; }
   .kpi-value { font-size: 1.25rem; }
+  .gemini-local-frame-wrap { height: 74vh; min-height: 500px; }
 }
 </style>
 </head>
@@ -531,13 +565,13 @@ body {
             <i class="fas fa-wand-magic-sparkles"></i>
           </div>
           <div>
-            <h3 class="title is-5">Generator Pembuat Soal Otomatis (Gemini)</h3>
-            <p class="subtitle is-7">Buat soal sesuai kisi-kisi atau file soal yang diunggah secara cepat.</p>
+            <h3 class="title is-5">Generator Pembuat Soal Otomatis (AI Exam Suite)</h3>
+            <p class="subtitle is-7">Buat soal sesuai kisi-kisi atau file soal langsung di dalam dashboard.</p>
           </div>
         </div>
         <div class="buttons mb-0">
-          <button type="button" class="button is-white has-text-weight-bold" style="color: #5f27cd;" onclick="openGeminiGeneratorWindow()">
-            <span class="icon"><i class="fas fa-rocket"></i></span>
+          <button type="button" class="button is-white has-text-weight-bold" style="color: #5f27cd;" onclick="switchToTab('generator-soal-tab')">
+            <span class="icon"><i class="fas fa-wand-magic-sparkles"></i></span>
             <span>Buka Generator Soal</span>
           </button>
         </div>
@@ -874,32 +908,54 @@ body {
       </div>
     </div>
 
-    <!-- TAB 9: GENERATOR SOAL (LINK GEMINI TERINTEGRASI) -->
+    <!-- TAB 9: GENERATOR SOAL (EMBED LANGSUNG + PROXY AI AMAN) -->
     <div id="generator-soal-tab" class="tab-content">
-      <div class="gemini-panel-card">
+      <div class="gemini-panel-card" id="gemini-panel-card">
         <div class="gemini-panel-header">
           <div>
             <h2 class="title is-5"><i class="fas fa-wand-magic-sparkles mr-2"></i>Generator Pembuat Soal Otomatis</h2>
-            <p class="subtitle is-7">Terhubung langsung ke Generator Soal Gemini Anda.</p>
+            <p class="subtitle is-7">Tersemat langsung di dashboard dengan koneksi AI aman melalui Apps Script.</p>
           </div>
           <div class="buttons are-small mb-0">
-            <button type="button" class="button is-white is-outlined" id="btn-toggle-local-embed" onclick="toggleLocalEmbedMode()" title="Tampilkan file generator.html di dalam halaman jika sudah diunggah ke GitHub">
-              <span class="icon"><i class="fas fa-window-maximize"></i></span>
-              <span>Mode Embed Lokal</span>
+            <button type="button" class="button is-white is-outlined" onclick="reloadLocalGenerator()" title="Muat ulang generator">
+              <span class="icon"><i class="fas fa-rotate-right"></i></span>
+              <span class="is-hidden-mobile">Muat Ulang</span>
+            </button>
+            <button type="button" class="button is-white is-outlined" id="btn-expand-generator" onclick="toggleExpandGenerator()" title="Perbesar tampilan">
+              <span class="icon"><i class="fas fa-expand"></i></span>
+              <span class="is-hidden-mobile">Layar Penuh</span>
+            </button>
+            <button type="button" class="button is-white is-outlined" id="btn-toggle-local-embed" onclick="toggleLocalEmbedMode()" title="Beralih antara tampilan tersemat dan link Gemini">
+              <span class="icon"><i class="fas fa-link"></i></span>
+              <span>Mode Link Gemini</span>
             </button>
             <a href="https://share.gemini.google/jlyRW609ki1N" target="_blank" rel="noopener noreferrer" class="button is-white has-text-weight-semibold" style="color: #5f27cd;">
               <span class="icon"><i class="fas fa-up-right-from-square"></i></span>
-              <span>Buka Tab Penuh</span>
+              <span class="is-hidden-mobile">Buka Tab Penuh</span>
             </a>
           </div>
         </div>
 
-        <!-- Mode Utama: Auto-Launch App Window (Anti Blokir X-Frame Google) -->
-        <div class="gemini-panel-body" id="gemini-launcher-view">
+        <!-- Mode Utama (Default): Embed Langsung generator.html + Auto Proxy ke Code.gs -->
+        <div class="gemini-local-frame-wrap" id="gemini-local-view">
+          <div class="gemini-frame-loader" id="gemini-frame-loader">
+            <span class="icon is-large" style="color: #6c5ce7;"><i class="fas fa-spinner fa-spin fa-2x"></i></span>
+            <p class="is-size-7 has-text-weight-semibold">Memuat Generator Soal LBB Merry Education...</p>
+          </div>
+          <iframe
+            id="gemini-local-frame"
+            title="Generator Soal LBB Merry Education"
+            allow="clipboard-read; clipboard-write; fullscreen"
+            onload="onLocalGeneratorLoad(this)">
+          </iframe>
+        </div>
+
+        <!-- Mode Cadangan: Link Gemini Eksternal -->
+        <div class="gemini-panel-body" id="gemini-launcher-view" style="display:none;">
           <div class="gemini-live-badge"><i class="fas fa-wand-magic-sparkles"></i></div>
-          <h3 class="title is-4 mb-2">Generator Soal Gemini Siap Digunakan</h3>
+          <h3 class="title is-4 mb-2">Link Generator Soal Gemini</h3>
           <p class="is-size-6 has-text-grey mx-auto" style="max-width: 620px;" id="gemini-launch-status">
-            Jendela Generator Soal Gemini dibuka otomatis saat Anda memilih menu ini agar unggah kisi-kisi dan contoh soal berjalan lancar tanpa diblokir keamanan browser.
+            Gunakan tautan di bawah jika ingin membuka versi asli Generator Soal langsung di situs Google Gemini.
           </p>
 
           <div class="gemini-url-chip">
@@ -907,34 +963,16 @@ body {
             <span>https://share.gemini.google/jlyRW609ki1N</span>
           </div>
 
-          <div class="buttons is-centered mb-4">
+          <div class="buttons is-centered mb-2">
             <button type="button" class="button is-primary is-medium" onclick="openGeminiGeneratorWindow()">
               <span class="icon"><i class="fas fa-external-link-alt"></i></span>
-              <span>Fokus / Buka Jendela Generator</span>
+              <span>Buka Jendela Gemini</span>
             </button>
             <a href="https://share.gemini.google/jlyRW609ki1N" target="_blank" rel="noopener noreferrer" class="button is-light is-medium">
               <span class="icon"><i class="fas fa-globe"></i></span>
               <span>Buka di Tab Baru</span>
             </a>
           </div>
-
-          <div class="is-flex is-justify-content-center mb-4">
-            <label class="checkbox is-size-7 has-text-grey-dark">
-              <input type="checkbox" id="chk-auto-open-gemini" checked onchange="saveAutoOpenPref(this.checked)">
-              Buka otomatis setiap kali tab <strong>Generator Soal</strong> diklik
-            </label>
-          </div>
-
-          <article class="message is-link is-small mx-auto has-text-left" style="max-width: 660px;">
-            <div class="message-body">
-              <strong>Tips agar tampil penuh di dalam kotak halaman ini:</strong> Google memblokir embed langsung dari alamat <code>share.gemini.google</code>. Jika generator tersebut dibuat dari <em>Gemini Canvas</em>, Anda cukup menyalin kode HTML-nya dan menyimpannya sebagai file baru bernama <code>generator.html</code> di repositori GitHub yang sama, lalu klik tombol <strong>Mode Embed Lokal</strong> di pojok kanan atas.
-            </div>
-          </article>
-        </div>
-
-        <!-- Mode Embed Lokal (Jika file generator.html tersedia di repo GitHub yang sama) -->
-        <div class="gemini-local-frame-wrap" id="gemini-local-view" style="display:none;">
-          <iframe id="gemini-local-frame" title="Generator Soal Lokal" allow="clipboard-read; clipboard-write; fullscreen"></iframe>
         </div>
       </div>
     </div>
@@ -1007,13 +1045,19 @@ var currentUser = null;
 var syncInterval = null;
 var isSyncing = false;
 var geminiPopupWin = null;
-var isLocalEmbedActive = false;
+var isLocalEmbedActive = true; // Default langsung embed generator.html
 
 let chartMingguan, chartBulanan, cetakNilaiChart;
 
 const notify = (msg, icon = 'success') => {
   Swal.fire({ text: msg, icon: icon, toast: true, position: 'top-end', showConfirmButton: false, timer: 3000, timerProgressBar: true });
 };
+
+function isAdminOrSupervisor(user) {
+  if (!user || !user.role) return false;
+  const r = user.role.toString().trim().toLowerCase();
+  return r === 'pemilik' || r.startsWith('pengawas');
+}
 
 function toLocalDateKey(dateInput) {
   if (!dateInput) return '';
@@ -1038,12 +1082,10 @@ function formatTanggalID(dateInput) {
 }
 
 function escapeHtml(str) {
-  return String(str === null || str === undefined ? '' : str)
-    .replace(/&/g, '&')
-    .replace(/</g, '<')
-    .replace(/>/g, '>')
-    .replace(/"/g, '"')
-    .replace(/'/g, ''');
+  const map = { '&': '&', '<': '<', '>': '>', '"': '"', "'": ''' };
+  return String(str === null || str === undefined ? '' : str).replace(/[&<>"']/g, function(m) {
+    return map[m];
+  });
 }
 
 function setSyncStatus(syncing, customLabel) {
@@ -1084,14 +1126,123 @@ function readLocalCache(username) {
   }
 }
 
-// --- GENERATOR SOAL LAUNCHER & LOCAL EMBED ---
-function saveAutoOpenPref(val) {
-  localStorage.setItem('me_auto_open_gemini', val ? '1' : '0');
+// =================================================================
+// GENERATOR SOAL: EMBED LANGSUNG + AUTO PROXY KE APPS SCRIPT
+// =================================================================
+function switchToTab(targetId) {
+  const targetLi = document.querySelector(`.tabs li[data-target="${targetId}"]`);
+  if (targetLi) targetLi.click();
 }
 
-function isAutoOpenEnabled() {
-  const saved = localStorage.getItem('me_auto_open_gemini');
-  return saved === null ? true : saved === '1';
+function ensureLocalGeneratorLoaded() {
+  const frame = document.getElementById('gemini-local-frame');
+  const loader = document.getElementById('gemini-frame-loader');
+  if (!frame) return;
+  if (!frame.getAttribute('src')) {
+    if (loader) loader.classList.remove('is-done');
+    frame.src = LOCAL_GENERATOR_FILE;
+  }
+}
+
+function onLocalGeneratorLoad(iframe) {
+  const loader = document.getElementById('gemini-frame-loader');
+  if (loader) loader.classList.add('is-done');
+  installGeminiProxyBridge(iframe);
+}
+
+function reloadLocalGenerator() {
+  const frame = document.getElementById('gemini-local-frame');
+  const loader = document.getElementById('gemini-frame-loader');
+  if (!frame) return;
+  if (loader) loader.classList.remove('is-done');
+  frame.src = `${LOCAL_GENERATOR_FILE}?t=${Date.now()}`;
+}
+
+function toggleExpandGenerator() {
+  const card = document.getElementById('gemini-panel-card');
+  const btn = document.getElementById('btn-expand-generator');
+  if (!card) return;
+  const expanded = card.classList.toggle('is-expanded');
+  if (btn) {
+    btn.innerHTML = expanded
+      ? '<span class="icon"><i class="fas fa-compress"></i></span><span class="is-hidden-mobile">Kecilkan</span>'
+      : '<span class="icon"><i class="fas fa-expand"></i></span><span class="is-hidden-mobile">Layar Penuh</span>';
+  }
+}
+
+// Intercept otomatis semua panggilan Gemini API di dalam generator.html
+// agar melewati proxy aman Code.gs (mengatasi HTTP 403 & menjaga API Key tetap rahasia)
+function installGeminiProxyBridge(iframe) {
+  try {
+    const win = iframe.contentWindow;
+    if (!win || win.__meGeminiProxyInstalled) return;
+    const origFetch = win.fetch.bind(win);
+
+    win.fetch = async function(input, init) {
+      const url = typeof input === 'string' ? input : (input && input.url ? input.url : '');
+      if (url && url.indexOf('generativelanguage.googleapis.com') !== -1) {
+        const modelMatch = url.match(/models\/([^:?/]+):/i);
+        const requestedModel = modelMatch ? modelMatch[1] : 'gemini-2.5-flash';
+
+        let rawBody = '';
+        if (init && typeof init.body === 'string') {
+          rawBody = init.body;
+        } else if (input && typeof input.clone === 'function') {
+          rawBody = await input.clone().text();
+        }
+
+        let parsedBody = {};
+        try {
+          parsedBody = rawBody ? JSON.parse(rawBody) : {};
+        } catch (e) {
+          parsedBody = {};
+        }
+
+        const proxyRes = await apiCall('proxyGemini', {
+          model: requestedModel,
+          requestBody: parsedBody
+        });
+
+        const status = (proxyRes && proxyRes.proxyStatus) ? proxyRes.proxyStatus : (proxyRes && proxyRes.error ? 500 : 200);
+        const bodyText = (proxyRes && proxyRes.proxyBody)
+          ? proxyRes.proxyBody
+          : JSON.stringify({
+              error: {
+                code: status,
+                message: (proxyRes && proxyRes.error) || 'Gagal menghubungi proxy Gemini di Google Apps Script.'
+              }
+            });
+
+        return new win.Response(bodyText, {
+          status: status,
+          headers: { 'Content-Type': 'application/json' }
+        });
+      }
+      return origFetch(input, init);
+    };
+
+    win.__meGeminiProxyInstalled = true;
+  } catch (e) {
+    // Abaikan jika lintas origin
+  }
+}
+
+function toggleLocalEmbedMode() {
+  const launcherView = document.getElementById('gemini-launcher-view');
+  const localView = document.getElementById('gemini-local-view');
+  const btn = document.getElementById('btn-toggle-local-embed');
+
+  isLocalEmbedActive = !isLocalEmbedActive;
+  if (isLocalEmbedActive) {
+    launcherView.style.display = 'none';
+    localView.style.display = 'block';
+    ensureLocalGeneratorLoaded();
+    btn.innerHTML = '<span class="icon"><i class="fas fa-link"></i></span><span>Mode Link Gemini</span>';
+  } else {
+    localView.style.display = 'none';
+    launcherView.style.display = 'block';
+    btn.innerHTML = '<span class="icon"><i class="fas fa-window-maximize"></i></span><span>Mode Embed Lokal</span>';
+  }
 }
 
 function openGeminiGeneratorWindow() {
@@ -1110,41 +1261,8 @@ function openGeminiGeneratorWindow() {
         `width=${w},height=${h},left=${left},top=${top},resizable=yes,scrollbars=yes`
       );
     }
-
-    const statusEl = document.getElementById('gemini-launch-status');
-    if (geminiPopupWin && !geminiPopupWin.closed) {
-      if (statusEl) {
-        statusEl.textContent = 'Generator Soal Gemini sedang aktif di jendela aplikasi. Klik tombol di bawah kapan saja untuk menampilkannya kembali ke depan.';
-      }
-    } else {
-      if (statusEl) {
-        statusEl.textContent = 'Browser memblokir jendela otomatis. Silakan klik tombol "Buka di Tab Baru" di bawah ini.';
-      }
-      notify('Izinkan pop-up atau klik "Buka di Tab Baru".', 'info');
-    }
   } catch (e) {
     window.open(GEMINI_GENERATOR_URL, '_blank', 'noopener,noreferrer');
-  }
-}
-
-function toggleLocalEmbedMode() {
-  const launcherView = document.getElementById('gemini-launcher-view');
-  const localView = document.getElementById('gemini-local-view');
-  const frame = document.getElementById('gemini-local-frame');
-  const btn = document.getElementById('btn-toggle-local-embed');
-
-  isLocalEmbedActive = !isLocalEmbedActive;
-  if (isLocalEmbedActive) {
-    launcherView.style.display = 'none';
-    localView.style.display = 'block';
-    if (!frame.getAttribute('src')) {
-      frame.src = LOCAL_GENERATOR_FILE;
-    }
-    btn.innerHTML = '<span class="icon"><i class="fas fa-link"></i></span><span>Mode Link Gemini</span>';
-  } else {
-    localView.style.display = 'none';
-    launcherView.style.display = 'block';
-    btn.innerHTML = '<span class="icon"><i class="fas fa-window-maximize"></i></span><span>Mode Embed Lokal</span>';
   }
 }
 
@@ -1153,9 +1271,6 @@ document.addEventListener('DOMContentLoaded', function() {
   if (dateEl) {
     dateEl.textContent = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   }
-
-  const chkAuto = document.getElementById('chk-auto-open-gemini');
-  if (chkAuto) chkAuto.checked = isAutoOpenEnabled();
 
   // Auto-restore sesi & render instan dari cache lokal
   const sessionStr = localStorage.getItem('bi_session');
@@ -1184,9 +1299,7 @@ document.addEventListener('DOMContentLoaded', function() {
       target.classList.add('is-active');
 
       if (targetId === 'generator-soal-tab') {
-        if (!isLocalEmbedActive && isAutoOpenEnabled()) {
-          openGeminiGeneratorWindow();
-        }
+        if (isLocalEmbedActive) ensureLocalGeneratorLoaded();
         return;
       }
       renderActiveTab(targetId);
@@ -1205,16 +1318,21 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 function renderActiveTab(targetId) {
-  if (targetId === 'generator-soal-tab') return;
+  if (targetId === 'generator-soal-tab') {
+    if (isLocalEmbedActive) ensureLocalGeneratorLoaded();
+    return;
+  }
   if (!appData || !appData.allSiswaData) return;
   if (targetId === 'dashboard-tab') renderDashboardPaket();
   if (targetId === 'kehadiran-tab') updateKehadiranUI();
   if (targetId === 'laporan-tab') {
     const todayKey = getOffsetDateKey(0);
-    const hadirHariIniIds = appData.allKehadiranData.slice(1)
-      .filter(row => toLocalDateKey(row[1]) === todayKey && row[5] === 'Datang')
-      .map(s => s[2]);
-    populateSelect('siswa-laporan-select', filteredSiswa.filter(s => s.status === 'Aktif' && hadirHariIniIds.includes(s.id)));
+    const hadirHariIniIds = new Set(
+      appData.allKehadiranData.slice(1)
+        .filter(row => toLocalDateKey(row[1]) === todayKey && row[5] === 'Datang')
+        .map(s => String(s[2]))
+    );
+    populateSelect('siswa-laporan-select', filteredSiswa.filter(s => s.status === 'Aktif' && hadirHariIniIds.has(String(s.id))));
     renderRiwayatLaporanTable();
   }
   if (targetId === 'jadwal-ulangan-tab') {
@@ -1235,7 +1353,12 @@ async function apiCall(action, payload = {}) {
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     body: JSON.stringify(bodyData)
   });
-  return response.json();
+  const text = await response.text();
+  try {
+    return JSON.parse(text);
+  } catch (e) {
+    throw new Error('Respons server tidak valid. Pastikan Web App Apps Script sudah di-deploy versi terbaru.');
+  }
 }
 
 // --- LOGIN CEPAT (1x Round-Trip: Login + Load Data sekaligus) ---
@@ -1276,12 +1399,12 @@ function logout() {
 function applyAppData(data, initialRender = false) {
   appData = data;
   filteredSiswa = (data.allSiswaData || []).slice(1).map(s => ({
-    id: s[0],
-    nama: s[1],
-    jenjang: s[2],
-    guruUsernames: s[3] || '',
-    status: s[4] || 'Aktif',
-    paket: s[5] || 'Reguler'
+    id: String(s[0]),
+    nama: String(s[1] || ''),
+    jenjang: String(s[2] || ''),
+    guruUsernames: String(s[3] || ''),
+    status: String(s[4] || 'Aktif'),
+    paket: String(s[5] || 'Reguler')
   }));
 
   document.getElementById('auth-modal').classList.remove('is-active');
@@ -1347,8 +1470,7 @@ function manualSync() {
 
 function startRealtimeSync() {
   if (syncInterval) clearInterval(syncInterval);
-  const isSupervisor = currentUser && (currentUser.role === 'Pemilik' || currentUser.role.startsWith('Pengawas'));
-  const intervalMs = isSupervisor ? 30000 : 60000;
+  const intervalMs = isAdminOrSupervisor(currentUser) ? 30000 : 60000;
 
   syncInterval = setInterval(() => {
     if (document.visibilityState === 'visible') {
@@ -1364,22 +1486,22 @@ function renderDashboardPaket() {
   const tmKey = getOffsetDateKey(1);
   const lusaKey = getOffsetDateKey(2);
 
-  const activeIds = new Set(aktifSiswa.map(s => s.id));
+  const activeIds = new Set(aktifSiswa.map(s => String(s.id)));
   const hadirTodayIds = new Set(
     appData.allKehadiranData.slice(1)
-      .filter(k => toLocalDateKey(k[1]) === todayKey && k[5] === 'Datang' && activeIds.has(k[2]))
-      .map(k => k[2])
+      .filter(k => toLocalDateKey(k[1]) === todayKey && k[5] === 'Datang' && activeIds.has(String(k[2])))
+      .map(k => String(k[2]))
   );
   const pctHadirToday = aktifSiswa.length > 0 ? Math.round((hadirTodayIds.size / aktifSiswa.length) * 100) : 0;
 
   const ulanganDekatCount = appData.allNilaiData.slice(1).filter(n => {
-    if (n[5] !== '' || !activeIds.has(n[2])) return false;
+    if (n[5] !== '' || !activeIds.has(String(n[2]))) return false;
     const dKey = toLocalDateKey(n[1]);
     return dKey === todayKey || dKey === tmKey || dKey === lusaKey;
   }).length;
 
   const nilaiTersimpan = appData.allNilaiData.slice(1)
-    .filter(n => n[5] !== '' && !isNaN(Number(n[5])) && activeIds.has(n[2]))
+    .filter(n => n[5] !== '' && !isNaN(Number(n[5])) && activeIds.has(String(n[2])))
     .map(n => Number(n[5]));
   const avgNilai = nilaiTersimpan.length > 0
     ? (nilaiTersimpan.reduce((a, b) => a + b, 0) / nilaiTersimpan.length).toFixed(1)
@@ -1415,7 +1537,7 @@ function renderDashboardPaket() {
 
   hData.forEach(row => {
     const d = new Date(row[1]);
-    const s = aktifSiswa.find(x => x.id === row[2]);
+    const s = aktifSiswa.find(x => String(x.id) === String(row[2]));
     if (!s || isNaN(d.getTime())) return;
     if (d >= d7) aggMinggu[s.paket] = (aggMinggu[s.paket] || 0) + 1;
     if (d.getMonth() === m && d.getFullYear() === y) aggBulan[s.paket] = (aggBulan[s.paket] || 0) + 1;
@@ -1427,14 +1549,13 @@ function renderDashboardPaket() {
   const tbPeringatan = document.querySelector('#tabel-peringatan-kehadiran tbody');
   tbPeringatan.innerHTML = '';
   const myStudents = aktifSiswa.filter(s =>
-    currentUser.role === 'Pemilik' ||
-    currentUser.role.startsWith('Pengawas') ||
+    isAdminOrSupervisor(currentUser) ||
     s.guruUsernames.toLowerCase().includes(currentUser.username.toLowerCase())
   );
 
   let warningCount = 0;
   myStudents.forEach(s => {
-    const atts = appData.allKehadiranData.slice(1).filter(r => r[2] === s.id);
+    const atts = appData.allKehadiranData.slice(1).filter(r => String(r[2]) === String(s.id));
     if (atts.length > 0) {
       const hadir = atts.filter(r => r[5] === 'Datang').length;
       const pct = (hadir / atts.length) * 100;
@@ -1472,8 +1593,8 @@ function updateKehadiranUI() {
   const todayKey = getOffsetDateKey(0);
   const todayKehadiran = appData.allKehadiranData.slice(1).filter(row => toLocalDateKey(row[1]) === todayKey);
 
-  const hadirIds = todayKehadiran.filter(r => r[5] === 'Datang').map(r => r[2]);
-  const totalHadir = activeSiswa.filter(s => hadirIds.includes(s.id)).length;
+  const hadirIds = new Set(todayKehadiran.filter(r => r[5] === 'Datang').map(r => String(r[2])));
+  const totalHadir = activeSiswa.filter(s => hadirIds.has(String(s.id))).length;
   const totalSiswa = activeSiswa.length;
   const totalBelum = totalSiswa - totalHadir;
 
@@ -1498,7 +1619,7 @@ function updateKehadiranUI() {
   const lusaKey = getOffsetDateKey(2);
 
   const getExamStatus = (sId) => {
-    const uls = appData.allNilaiData.slice(1).filter(n => n[2] === sId && n[5] === '');
+    const uls = appData.allNilaiData.slice(1).filter(n => String(n[2]) === String(sId) && n[5] === '');
     if (uls.some(n => toLocalDateKey(n[1]) === tmKey)) return 'besok';
     if (uls.some(n => toLocalDateKey(n[1]) === lusaKey)) return 'lusa';
     return 'none';
@@ -1508,7 +1629,7 @@ function updateKehadiranUI() {
   let noTidak = 1;
 
   todayKehadiran.forEach(r => {
-    const s = activeSiswa.find(x => x.id === r[2]);
+    const s = activeSiswa.find(x => String(x.id) === String(r[2]));
     if (!s) return;
 
     const exStat = getExamStatus(s.id);
@@ -1531,10 +1652,12 @@ function filterKehadiran() {
   const sVal = document.getElementById('search-nama-kehadiran').value.toLowerCase();
   const todayKey = getOffsetDateKey(0);
 
-  const absenHariIniIds = appData.allKehadiranData.slice(1)
-    .filter(row => toLocalDateKey(row[1]) === todayKey)
-    .map(r => r[2]);
-  let list = filteredSiswa.filter(s => s.status === 'Aktif' && !absenHariIniIds.includes(s.id));
+  const absenHariIniIds = new Set(
+    appData.allKehadiranData.slice(1)
+      .filter(row => toLocalDateKey(row[1]) === todayKey)
+      .map(r => String(r[2]))
+  );
+  let list = filteredSiswa.filter(s => s.status === 'Aktif' && !absenHariIniIds.has(String(s.id)));
 
   if (fVal) list = list.filter(s => s.jenjang === fVal);
   if (sVal) list = list.filter(s => s.nama.toLowerCase().includes(sVal));
@@ -1543,7 +1666,7 @@ function filterKehadiran() {
   const lusaKey = getOffsetDateKey(2);
 
   list.forEach(s => {
-    const uls = appData.allNilaiData.slice(1).filter(n => n[2] === s.id && n[5] === '');
+    const uls = appData.allNilaiData.slice(1).filter(n => String(n[2]) === String(s.id) && n[5] === '');
     s.examStatus = 'none';
     if (uls.some(n => toLocalDateKey(n[1]) === tmKey)) s.examStatus = 'besok';
     else if (uls.some(n => toLocalDateKey(n[1]) === lusaKey)) s.examStatus = 'lusa';
@@ -1562,19 +1685,20 @@ function filterKehadiran() {
     const bgClass = s.examStatus === 'besok' ? 'has-background-danger-light pulse-warning' : (s.examStatus === 'lusa' ? 'has-background-info-light' : '');
     const tr = tbody.insertRow();
     if (bgClass) tr.className = bgClass;
+    const safeId = escapeHtml(s.id);
     tr.innerHTML = `
       <td width="5%">${no++}</td>
       <td><strong>${escapeHtml(s.nama)}</strong><br><span class="is-size-7 has-text-grey">${escapeHtml(s.paket)}</span></td>
       <td>
         <div class="control">
-          <label class="radio is-size-7"><input type="radio" name="st-${escapeHtml(s.id)}" value="Datang" onchange="document.getElementById('ket-${escapeHtml(s.id)}').style.display='none'" checked> Hadir</label><br>
-          <label class="radio is-size-7"><input type="radio" name="st-${escapeHtml(s.id)}" value="Tidak Datang" onchange="document.getElementById('ket-${escapeHtml(s.id)}').style.display='block'"> T. Hadir</label>
+          <label class="radio is-size-7"><input type="radio" name="st-${safeId}" value="Datang" onchange="document.getElementById('ket-${safeId}').style.display='none'" checked> Hadir</label><br>
+          <label class="radio is-size-7"><input type="radio" name="st-${safeId}" value="Tidak Datang" onchange="document.getElementById('ket-${safeId}').style.display='block'"> T. Hadir</label>
         </div>
-        <input class="input is-small mt-1" type="text" id="ket-${escapeHtml(s.id)}" style="display:none;" placeholder="Ket.">
+        <input class="input is-small mt-1" type="text" id="ket-${safeId}" style="display:none;" placeholder="Ket.">
       </td>
       <td width="15%">
         <button class="button is-small is-primary is-light"
-          data-id="${escapeHtml(s.id)}"
+          data-id="${safeId}"
           data-nama="${escapeHtml(s.nama)}"
           data-jenjang="${escapeHtml(s.jenjang)}"
           onclick="submitKehadiran(this.dataset.id, this.dataset.nama, this.dataset.jenjang, this)">
@@ -1587,8 +1711,13 @@ function filterKehadiran() {
 
 async function submitKehadiran(id, nama, jenjang, btn) {
   btn.classList.add('is-loading');
-  const st = document.querySelector(`input[name="st-${id}"]:checked`).value;
-  const ket = document.getElementById(`ket-${id}`).value;
+  const radios = document.getElementsByName(`st-${id}`);
+  let st = 'Datang';
+  for (let i = 0; i < radios.length; i++) {
+    if (radios[i].checked) { st = radios[i].value; break; }
+  }
+  const ketEl = document.getElementById(`ket-${id}`);
+  const ket = ketEl ? ketEl.value : '';
   try {
     const res = await apiCall('submitKehadiran', { siswaId: id, siswaNama: nama, jenjang: jenjang, status: st, keterangan: ket });
     if (res.error) throw new Error(res.error);
@@ -1632,7 +1761,7 @@ async function submitLaporan(btn) {
 function renderRiwayatLaporanTable() {
   const tb = document.querySelector('#riwayat-laporan-table tbody');
   tb.innerHTML = '';
-  const canComment = currentUser && (currentUser.role === 'Pemilik' || currentUser.role.startsWith('Pengawas'));
+  const canComment = isAdminOrSupervisor(currentUser);
   const laps = appData.allLaporanData.slice(1).sort((a, b) => new Date(b[1]) - new Date(a[1]));
   laps.forEach(l => {
     const commentText = escapeHtml(l[7] || '-');
@@ -1650,7 +1779,7 @@ function renderRiwayatLaporanTable() {
 }
 
 async function openKomentarPrompt(laporanId) {
-  const existing = appData.allLaporanData.find(r => r[0] === laporanId);
+  const existing = appData.allLaporanData.find(r => String(r[0]) === String(laporanId));
   const { value: komentar } = await Swal.fire({
     title: 'Komentar Pengawas / Pemilik',
     input: 'textarea',
@@ -1741,11 +1870,13 @@ async function submitNilai(btn) {
     const res = await apiCall('submitNilai', { jadwalId: id, nilai: nl });
     if (res.error) throw new Error(res.error);
     notify(res.message);
-    const idx = appData.allNilaiData.findIndex(r => r[0] === id);
+    const idx = appData.allNilaiData.findIndex(r => String(r[0]) === String(id));
     if (idx > -1) appData.allNilaiData[idx] = res.newRow;
     saveLocalCache(currentUser.username, appData);
     renderNilaiTab();
-    if (document.getElementById('cetak-mapel-select').value) updateCetakLaporanPreview();
+    if (document.getElementById('cetak-guru-select').value && document.getElementById('cetak-mapel-select').value) {
+      updateCetakLaporanPreview();
+    }
     document.getElementById('jadwal-nilai-select').value = '';
     document.getElementById('nilai-input').value = '';
     document.getElementById('nilai-form').style.display = 'none';
@@ -1770,7 +1901,7 @@ async function submitNewSiswa(btn) {
     if (res.error) throw new Error(res.error);
     notify(res.message);
     appData.allSiswaData.push(res.newRow);
-    filteredSiswa.push({ id: res.newRow[0], nama: nm, jenjang: jnj, guruUsernames: gu, status: 'Aktif', paket: pkt });
+    filteredSiswa.push({ id: String(res.newRow[0]), nama: nm, jenjang: jnj, guruUsernames: gu, status: 'Aktif', paket: pkt });
     saveLocalCache(currentUser.username, appData);
     renderAllSiswaTable();
     document.getElementById('ns-nama').value = '';
@@ -1792,14 +1923,15 @@ function renderAllSiswaTable() {
 
   list.forEach(s => {
     const stTag = s.status === 'Aktif' ? 'is-success is-light' : 'is-danger is-light';
+    const safeId = escapeHtml(s.id);
     tb.insertRow().innerHTML = `
       <td><strong>${escapeHtml(s.nama)}</strong><br><span class="is-size-7 has-text-grey">${escapeHtml(s.jenjang)}</span></td>
       <td>${escapeHtml(s.paket)}</td>
       <td>${escapeHtml(s.guruUsernames)}</td>
-      <td id="st-${escapeHtml(s.id)}"><span class="tag ${stTag} is-rounded has-text-weight-semibold">${escapeHtml(s.status)}</span></td>
+      <td id="st-${safeId}"><span class="tag ${stTag} is-rounded has-text-weight-semibold">${escapeHtml(s.status)}</span></td>
       <td>
-        <button class="button is-small is-info is-light mr-1" onclick="openEditSiswa('${escapeHtml(s.id)}')"><i class="fas fa-edit"></i></button>
-        <button class="button is-small is-danger is-light" onclick="toggleSiswaStatus('${escapeHtml(s.id)}', '${escapeHtml(s.status)}')">${s.status === 'Aktif' ? 'Nonaktifkan' : 'Aktifkan'}</button>
+        <button class="button is-small is-info is-light mr-1" onclick="openEditSiswa('${safeId}')"><i class="fas fa-edit"></i></button>
+        <button class="button is-small is-danger is-light" onclick="toggleSiswaStatus('${safeId}', '${escapeHtml(s.status)}')">${s.status === 'Aktif' ? 'Nonaktifkan' : 'Aktifkan'}</button>
       </td>`;
   });
 }
@@ -1810,9 +1942,9 @@ async function toggleSiswaStatus(id, currSt) {
     const res = await apiCall('toggleSiswaStatus', { siswaId: id, status: nSt });
     if (res.error) throw new Error(res.error);
     notify(res.message);
-    const s = filteredSiswa.find(x => x.id === id);
+    const s = filteredSiswa.find(x => String(x.id) === String(id));
     if (s) s.status = nSt;
-    const rawRow = appData.allSiswaData.find(r => r[0] === id);
+    const rawRow = appData.allSiswaData.find(r => String(r[0]) === String(id));
     if (rawRow) rawRow[4] = nSt;
     saveLocalCache(currentUser.username, appData);
     renderAllSiswaTable();
@@ -1822,7 +1954,7 @@ async function toggleSiswaStatus(id, currSt) {
 }
 
 function openEditSiswa(id) {
-  const s = filteredSiswa.find(x => x.id === id);
+  const s = filteredSiswa.find(x => String(x.id) === String(id));
   if (!s) return;
   document.getElementById('edit-id').value = s.id;
   document.getElementById('edit-nama').value = s.nama;
@@ -1846,14 +1978,14 @@ async function saveEditSiswa(btn) {
     const res = await apiCall('editSiswa', payload);
     if (res.error) throw new Error(res.error);
     notify(res.message);
-    const s = filteredSiswa.find(x => x.id === id);
+    const s = filteredSiswa.find(x => String(x.id) === String(id));
     if (s) {
       s.nama = payload.nama;
       s.jenjang = payload.jenjang;
       s.paket = payload.paketLes;
       s.guruUsernames = payload.guruUsernames;
     }
-    const rawIdx = appData.allSiswaData.findIndex(r => r[0] === id);
+    const rawIdx = appData.allSiswaData.findIndex(r => String(r[0]) === String(id));
     if (rawIdx > -1 && res.newRow) appData.allSiswaData[rawIdx] = res.newRow;
     saveLocalCache(currentUser.username, appData);
     renderAllSiswaTable();
@@ -1882,7 +2014,7 @@ function updateRekapAbsensiDashboard() {
   document.getElementById('print-nama-absensi').textContent = nama;
   const tb = document.querySelector('#rekap-absensi-table tbody');
   tb.innerHTML = '';
-  const data = appData.allKehadiranData.slice(1).filter(r => r[2] === id).sort((a, b) => new Date(b[1]) - new Date(a[1]));
+  const data = appData.allKehadiranData.slice(1).filter(r => String(r[2]) === String(id)).sort((a, b) => new Date(b[1]) - new Date(a[1]));
   let h = 0, t = 0;
   data.forEach(r => {
     r[5] === 'Datang' ? h++ : t++;
@@ -1904,10 +2036,10 @@ function renderCetakLaporanTab() {
 
 function populateMapelByGuru(gu) {
   const mapelsUnfiltered = appData.allNilaiData.slice(1)
-    .filter(n => n[7] && n[7].toString().toLowerCase() === gu.toLowerCase())
-    .map(n => n[4].toString().trim());
+    .filter(n => n[7] && n[7].toString().trim().toLowerCase() === gu.toLowerCase())
+    .map(n => String(n[4] || '').trim());
   const toTitleCase = (str) => str.replace(/\w\S*/g, (txt) => txt.charAt(0).toUpperCase() + txt.substr(1).toLowerCase());
-  const mapels = [...new Set(mapelsUnfiltered.map(toTitleCase))].sort();
+  const mapels = [...new Set(mapelsUnfiltered.filter(Boolean).map(toTitleCase))].sort();
 
   document.getElementById('cetak-mapel-select').innerHTML = '<option value="">-- Pilih Pelajaran --</option>' + mapels.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
   document.getElementById('cetak-preview-container').style.display = 'none';
@@ -1937,8 +2069,8 @@ function updateCetakLaporanPreview() {
 
   muridGuru.forEach(s => {
     const nilaiSiswa = appData.allNilaiData.slice(1).filter(n =>
-      n[2] === s.id &&
-      n[4].toString().toLowerCase() === mp.toLowerCase() &&
+      String(n[2]) === String(s.id) &&
+      String(n[4] || '').trim().toLowerCase() === mp.toLowerCase() &&
       n[5] !== ''
     );
 
@@ -2036,9 +2168,10 @@ async function saveSettings(btn) {
   if (fileInput.files.length > 0) {
     const file = fileInput.files[0];
     if (file.size > 5 * 1024 * 1024) return notify('Ukuran foto maksimal 5MB!', 'error');
-    const base64 = await new Promise((resolve) => {
+    const base64 = await new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onload = (e) => resolve(e.target.result.split(',')[1]);
+      reader.onerror = () => reject(new Error('Gagal membaca file foto.'));
       reader.readAsDataURL(file);
     });
     fileData = base64;
