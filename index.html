@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dashboard Kehadiran dan Akademik | Merry Education</title>
+<title>Dashboard Kehadiran & Akademik | Merry Education</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,56 +17,45 @@
 
 <style>
 :root {
-  --primary-grad: linear-gradient(135deg, #6c5ce7 0%, #a29bfe 100%);
-  --gemini-grad: linear-gradient(135deg, #5f27cd 0%, #6c5ce7 55%, #fd79a8 100%);
-  --bg-grad: linear-gradient(135deg, #ede7f6 0%, #f8e8f8 45%, #fdeee6 100%);
-  --glass-bg: rgba(255, 255, 255, 0.88);
-  --glass-border: rgba(255, 255, 255, 0.7);
-  --card-shadow: 0 10px 30px rgba(80, 62, 157, 0.08);
-  --text-dark: #22263d;
-  --text-muted: #646a87;
+  --primary: #6658f5;
+  --primary-grad: linear-gradient(135deg, #6355f6 0%, #9b8bfc 100%);
+  --gemini-grad: linear-gradient(90deg, #5e43f3 0%, #8650ee 54%, #f44d96 100%);
+  --bg-page: #f5f4fd;
+  --sidebar-w: 256px;
+  --card-bg: #ffffff;
+  --card-shadow: 0 8px 26px rgba(84, 72, 168, 0.06);
+  --border-soft: rgba(102, 88, 245, 0.1);
+  --text-dark: #1f2340;
+  --text-muted: #6f7694;
 }
 
 * { box-sizing: border-box; }
 
 body {
   font-family: 'Plus Jakarta Sans', 'Segoe UI', Roboto, sans-serif;
-  background: var(--bg-grad);
+  background:
+    radial-gradient(circle at 88% 8%, rgba(182, 168, 255, 0.28) 0%, rgba(245, 244, 253, 0) 36%),
+    radial-gradient(circle at 8% 92%, rgba(213, 198, 255, 0.3) 0%, rgba(245, 244, 253, 0) 38%),
+    var(--bg-page);
   background-attachment: fixed;
   min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  padding: 16px;
+  margin: 0;
   color: var(--text-dark);
-}
-
-#app { flex: 1; margin-top: 0.25rem; }
-.container.is-fluid { max-width: 1320px; margin: auto; padding: 0 !important; }
-
-/* Glass Cards */
-.section, .box {
-  background: var(--glass-bg);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border-radius: 20px;
-  box-shadow: var(--card-shadow);
-  border: 1px solid var(--glass-border);
-  margin-bottom: 1.5rem;
-  padding: 1.5rem;
 }
 
 .title:not(.is-spaced) + .subtitle {
   margin-top: 0.25rem !important;
 }
 
-/* Login Card */
+/* ==================== LOGIN MODAL ==================== */
 .login-card {
-  max-width: 440px;
+  max-width: 430px;
   margin: auto;
   border-radius: 24px !important;
   padding: 2.25rem 2rem !important;
-  background: rgba(255, 255, 255, 0.95) !important;
-  box-shadow: 0 24px 60px rgba(72, 52, 212, 0.22) !important;
+  background: rgba(255, 255, 255, 0.97) !important;
+  box-shadow: 0 24px 64px rgba(72, 52, 212, 0.22) !important;
+  border: 1px solid rgba(255, 255, 255, 0.8);
 }
 .login-logo {
   width: 64px;
@@ -79,79 +68,405 @@ body {
   justify-content: center;
   font-size: 1.75rem;
   margin: 0 auto 1rem;
-  box-shadow: 0 10px 24px rgba(108, 92, 231, 0.35);
+  box-shadow: 0 10px 24px rgba(99, 85, 246, 0.35);
 }
 
-/* Header Bar */
-.header-bar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 16px;
-  padding: 1.1rem 1.5rem !important;
-  margin-bottom: 1.25rem !important;
+/* Tanda Mata Password */
+.password-wrap {
+  position: relative;
 }
-.brand-wrap {
+.password-wrap .input {
+  padding-right: 2.75rem !important;
+}
+.password-toggle-btn {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  color: #7c82a0;
+  cursor: pointer;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s, color 0.2s;
+  z-index: 5;
+}
+.password-toggle-btn:hover {
+  background: rgba(102, 88, 245, 0.1);
+  color: var(--primary);
+}
+
+/* ==================== APP SHELL ==================== */
+#app {
+  min-height: 100vh;
+}
+.app-layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* ==================== LEFT SIDEBAR ==================== */
+.app-sidebar {
+  width: var(--sidebar-w);
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-right: 1px solid rgba(102, 88, 245, 0.08);
+  padding: 20px 16px;
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  z-index: 40;
+  transition: transform 0.28s ease;
+}
+
+.sidebar-brand {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
+  padding: 4px 6px 20px;
 }
-.brand-icon {
-  width: 48px;
-  height: 48px;
-  border-radius: 14px;
+.sidebar-brand-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
   background: var(--primary-grad);
-  color: white;
+  color: #fff;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.35rem;
+  font-size: 1.2rem;
   flex-shrink: 0;
-  box-shadow: 0 6px 16px rgba(108, 92, 231, 0.28);
+  box-shadow: 0 8px 18px rgba(99, 85, 246, 0.3);
 }
-.header-text .title {
-  margin-bottom: 0.1rem !important;
-  color: var(--text-dark);
+.sidebar-brand-title {
+  font-size: 1.04rem;
   font-weight: 800;
-  letter-spacing: -0.02em;
+  color: var(--text-dark);
+  line-height: 1.2;
 }
-.header-text .subtitle {
-  margin-top: 0 !important;
+.sidebar-brand-sub {
+  font-size: 0.67rem;
   color: var(--text-muted);
-  font-size: 0.85rem !important;
+  margin-top: 2px;
 }
 
-.user-panel {
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+.side-item {
+  width: 100%;
   display: flex;
   align-items: center;
-  gap: 14px;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 13px;
+  border: none;
+  background: transparent;
+  color: #4b5070;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: left;
+}
+.side-item-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.side-item-left i {
+  width: 18px;
+  text-align: center;
+  font-size: 0.95rem;
+  color: #6b7194;
+}
+.side-item:hover {
+  background: rgba(102, 88, 245, 0.08);
+  color: var(--primary);
+}
+.side-item:hover .side-item-left i {
+  color: var(--primary);
+}
+.side-item.is-active {
+  background: var(--primary-grad);
+  color: #fff;
+  box-shadow: 0 8px 20px rgba(99, 85, 246, 0.28);
+}
+.side-item.is-active .side-item-left i,
+.side-item.is-active .side-chevron {
+  color: #fff;
+}
+.side-chevron {
+  font-size: 0.72rem;
+  color: #8c92b3;
+  transition: transform 0.22s ease;
+}
+.side-group.is-open .side-chevron {
+  transform: rotate(180deg);
+}
+.side-submenu {
+  display: none;
+  flex-direction: column;
+  gap: 3px;
+  padding: 4px 0 6px 26px;
+}
+.side-group.is-open .side-submenu {
+  display: flex;
+}
+.side-subitem {
+  width: 100%;
+  border: none;
+  background: transparent;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #62688a;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  transition: all 0.18s;
+}
+.side-subitem:hover {
+  background: rgba(102, 88, 245, 0.08);
+  color: var(--primary);
+}
+.side-subitem.is-active {
+  background: rgba(102, 88, 245, 0.14);
+  color: var(--primary);
+  font-weight: 700;
+}
+
+/* Sidebar Welcome Card */
+.sidebar-welcome-card {
+  margin-top: 16px;
+  background: linear-gradient(135deg, #f3f0ff 0%, #eae5ff 100%);
+  border-radius: 18px;
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid rgba(102, 88, 245, 0.12);
+}
+.sidebar-welcome-card svg {
+  width: 58px;
+  height: 58px;
+  flex-shrink: 0;
+}
+.sidebar-welcome-title {
+  font-size: 0.74rem;
+  color: #4a4e70;
+  line-height: 1.3;
+}
+.sidebar-welcome-title strong {
+  color: var(--text-dark);
+  font-weight: 800;
+}
+.sidebar-welcome-sub {
+  font-size: 0.67rem;
+  color: #6d63e8;
+  margin-top: 4px;
+  line-height: 1.25;
+}
+
+.sidebar-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(25, 28, 52, 0.42);
+  backdrop-filter: blur(3px);
+  z-index: 35;
+}
+.sidebar-backdrop.is-show { display: block; }
+
+/* ==================== MAIN STAGE ==================== */
+.app-main {
+  flex: 1;
+  min-width: 0;
+  padding: 18px 24px 32px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Top Bar */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
   flex-wrap: wrap;
 }
-.profile-pic {
-  width: 50px;
-  height: 50px;
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 240px;
+  max-width: 480px;
+  position: relative;
+}
+.mobile-menu-btn {
+  display: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  border: 1px solid rgba(102, 88, 245, 0.14);
+  background: #fff;
+  color: var(--text-dark);
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(84, 72, 168, 0.06);
+}
+.topbar-search-wrap {
+  position: relative;
+  flex: 1;
+}
+.topbar-search-wrap i {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #7c82a0;
+  font-size: 0.9rem;
+}
+.topbar-search-input {
+  width: 100%;
+  height: 44px;
+  padding: 0 16px 0 42px;
+  border-radius: 999px;
+  border: 1px solid rgba(102, 88, 245, 0.08);
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 4px 16px rgba(84, 72, 168, 0.05);
+  font-family: inherit;
+  font-size: 0.87rem;
+  color: var(--text-dark);
+  outline: none;
+  transition: all 0.2s;
+}
+.topbar-search-input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(102, 88, 245, 0.14);
+}
+.search-dropdown {
+  position: absolute;
+  top: 50px;
+  left: 0;
+  right: 0;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 16px 36px rgba(31, 35, 64, 0.14);
+  border: 1px solid rgba(102, 88, 245, 0.12);
+  padding: 6px;
+  display: none;
+  z-index: 60;
+}
+.search-dropdown.is-open { display: block; }
+.search-result-item {
+  width: 100%;
+  border: none;
+  background: transparent;
+  padding: 9px 12px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-dark);
+  cursor: pointer;
+  text-align: left;
+}
+.search-result-item:hover {
+  background: #f3f1ff;
+  color: var(--primary);
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.user-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 12px 5px 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(102, 88, 245, 0.08);
+  box-shadow: 0 4px 14px rgba(84, 72, 168, 0.05);
+  cursor: pointer;
+}
+.user-avatar-img {
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
   object-fit: cover;
-  border: 3px solid #fff;
-  box-shadow: 0 4px 12px rgba(108, 92, 231, 0.2);
+  border: 2px solid #fff;
+  box-shadow: 0 3px 10px rgba(99, 85, 246, 0.25);
+  flex-shrink: 0;
+}
+.user-chip-name {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-dark);
+  line-height: 1.2;
+}
+.user-chip-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+}
+.role-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #e9fbf0;
+  color: #1f9d57;
 }
 .sync-pill {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-size: 0.72rem;
-  font-weight: 600;
-  padding: 4px 10px;
+  gap: 4px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 8px;
   border-radius: 999px;
-  background: rgba(108, 92, 231, 0.1);
+  background: #efecff;
   color: #5b4bc4;
 }
 .sync-dot {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
-  background: #2ecc71;
+  background: #6658f5;
 }
 .sync-pill.is-syncing .sync-dot {
   background: #f39c12;
@@ -159,75 +474,250 @@ body {
 }
 @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
 
-/* Navigation Tabs */
-.tabs-wrapper { margin-bottom: 0.5rem; }
-.tabs.is-toggle ul {
-  border-bottom: none;
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  white-space: nowrap;
-  padding: 4px 2px 10px;
-  gap: 8px;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(108, 92, 231, 0.35) transparent;
+.icon-circle-btn {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid rgba(102, 88, 245, 0.1);
+  background: rgba(255, 255, 255, 0.95);
+  color: #4b5070;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(84, 72, 168, 0.06);
+  transition: all 0.2s;
 }
-.tabs.is-toggle ul::-webkit-scrollbar { height: 6px; }
-.tabs.is-toggle ul::-webkit-scrollbar-thumb {
-  background: rgba(108, 92, 231, 0.3);
+.icon-circle-btn:hover {
+  color: var(--primary);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(99, 85, 246, 0.16);
+}
+.notif-badge {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
   border-radius: 999px;
-}
-.tabs.is-toggle li { flex-shrink: 0; }
-.tabs.is-toggle li a {
-  border-radius: 12px !important;
-  border: 1px solid rgba(255, 255, 255, 0.65) !important;
+  background: #f14668;
   color: #fff;
-  font-weight: 600;
-  font-size: 0.87rem;
-  padding: 0.6rem 1rem;
-  transition: all 0.22s ease;
-  opacity: 0.82;
+  font-size: 0.65rem;
+  font-weight: 800;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #fff;
 }
-.tabs.is-toggle li:hover a {
-  opacity: 1;
-  transform: translateY(-2px);
-  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.1);
-}
-.tabs.is-toggle li.is-active a {
-  opacity: 1;
-  color: #fff;
-  transform: translateY(-2px);
-  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.16);
+.notif-badge.has-count { display: inline-flex; }
+
+/* ==================== MAIN WHITE CANVAS ==================== */
+.content-shell {
+  background: rgba(255, 255, 255, 0.68);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 26px;
+  padding: 22px 24px 26px;
+  box-shadow: 0 12px 36px rgba(84, 72, 168, 0.06);
+  flex: 1;
 }
 
-/* Pewarnaan Tab */
-.tabs.is-toggle li[data-target="dashboard-tab"] a { background: linear-gradient(135deg, #3e8ed0, #5aa6e8); }
-.tabs.is-toggle li[data-target="kehadiran-tab"] a { background: linear-gradient(135deg, #2ecc71, #48c78e); }
-.tabs.is-toggle li[data-target="laporan-tab"] a { background: linear-gradient(135deg, #f39c12, #f7b731); color: #fff; }
-.tabs.is-toggle li[data-target="jadwal-ulangan-tab"] a { background: linear-gradient(135deg, #8854d0, #a55eea); }
-.tabs.is-toggle li[data-target="nilai-tab"] a { background: linear-gradient(135deg, #eb3b5a, #f14668); }
-.tabs.is-toggle li[data-target="rekap-absensi-tab"] a { background: linear-gradient(135deg, #d63031, #e17055); }
-.tabs.is-toggle li[data-target="cetak-laporan-tab"] a { background: linear-gradient(135deg, #0984e3, #209cee); }
-.tabs.is-toggle li[data-target="manajemen-siswa-tab"] a { background: linear-gradient(135deg, #3867d6, #4b7bec); }
-.tabs.is-toggle li[data-target="generator-soal-tab"] a { background: var(--gemini-grad); }
+/* Page Heading */
+.page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.page-head-left {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+.page-head-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  background: #ece8ff;
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+  flex-shrink: 0;
+}
+.page-head-title {
+  font-size: 1.32rem;
+  font-weight: 800;
+  color: var(--text-dark);
+  line-height: 1.2;
+}
+.page-head-sub {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
 
+/* ==================== COLORFUL PILL TABS ==================== */
+.pill-nav-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.pill-tabs-scroll {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  overflow-x: auto;
+  flex: 1;
+  padding: 4px 2px 6px;
+  scrollbar-width: none;
+  scroll-behavior: smooth;
+}
+.pill-tabs-scroll::-webkit-scrollbar { display: none; }
+
+.pill-tab-btn {
+  border: none;
+  border-radius: 999px;
+  padding: 9px 16px;
+  color: #fff;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  opacity: 0.9;
+  transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
+  box-shadow: 0 5px 14px rgba(31, 35, 64, 0.1);
+}
+.pill-tab-btn:hover {
+  opacity: 1;
+  transform: translateY(-2px);
+}
+.pill-tab-btn.is-active {
+  opacity: 1;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(31, 35, 64, 0.22), 0 0 0 3px rgba(255, 255, 255, 0.9);
+}
+
+.pill-tab-btn[data-target="dashboard-tab"] { background: linear-gradient(135deg, #2d9cdb, #45aef5); }
+.pill-tab-btn[data-target="kehadiran-tab"] { background: linear-gradient(135deg, #3ac982, #57d699); }
+.pill-tab-btn[data-target="laporan-tab"] { background: linear-gradient(135deg, #f59e0b, #fbbf24); }
+.pill-tab-btn[data-target="jadwal-ulangan-tab"] { background: linear-gradient(135deg, #8b5cf6, #a78bfa); }
+.pill-tab-btn[data-target="nilai-tab"] { background: linear-gradient(135deg, #f43f5e, #fb7185); }
+.pill-tab-btn[data-target="rekap-absensi-tab"] { background: linear-gradient(135deg, #ea580c, #f97316); }
+.pill-tab-btn[data-target="cetak-laporan-tab"] { background: linear-gradient(135deg, #0ea5e9, #38bdf8); }
+.pill-tab-btn[data-target="manajemen-siswa-tab"] { background: linear-gradient(135deg, #4f46e5, #6366f1); }
+.pill-tab-btn[data-target="generator-soal-tab"] { background: var(--gemini-grad); }
+
+.pill-scroll-next {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(102, 88, 245, 0.12);
+  background: #fff;
+  color: #5b6080;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(84, 72, 168, 0.08);
+}
+.pill-scroll-next:hover {
+  color: var(--primary);
+}
+
+/* ==================== TAB CONTENT ==================== */
 .tab-content {
   display: none;
-  padding: 1.25rem 0 0;
-  animation: fadeIn 0.3s ease;
+  animation: fadeIn 0.28s ease;
 }
 .tab-content.is-active { display: block; }
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(8px); }
+  from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* KPI Stat Cards */
+/* ==================== GEMINI BANNER ==================== */
+.dash-gemini-banner {
+  background: var(--gemini-grad);
+  color: #fff;
+  border-radius: 18px;
+  padding: 16px 20px;
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  box-shadow: 0 12px 28px rgba(106, 76, 238, 0.24);
+}
+.dash-gemini-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.dash-gemini-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  flex-shrink: 0;
+}
+.dash-gemini-title {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #fff;
+  line-height: 1.25;
+}
+.dash-gemini-sub {
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.92);
+  margin-top: 2px;
+}
+.dash-gemini-cta {
+  background: #fff;
+  color: #5b3df5;
+  border: none;
+  border-radius: 999px;
+  padding: 10px 20px;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(31, 35, 64, 0.14);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.dash-gemini-cta:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px rgba(31, 35, 64, 0.2);
+}
+
+/* ==================== KPI CARDS ==================== */
 .kpi-card {
   background: #fff;
-  border-radius: 16px;
-  padding: 1.15rem 1.25rem;
-  border: 1px solid rgba(108, 92, 231, 0.1);
-  box-shadow: 0 6px 18px rgba(34, 38, 61, 0.05);
+  border-radius: 18px;
+  padding: 16px 18px;
+  border: 1px solid rgba(102, 88, 245, 0.08);
+  box-shadow: var(--card-shadow);
   display: flex;
   align-items: center;
   gap: 14px;
@@ -235,55 +725,95 @@ body {
   height: 100%;
 }
 .kpi-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 12px 24px rgba(108, 92, 231, 0.12);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px rgba(84, 72, 168, 0.12);
 }
 .kpi-icon {
-  width: 48px;
-  height: 48px;
+  width: 46px;
+  height: 46px;
   border-radius: 14px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.25rem;
+  font-size: 1.15rem;
   flex-shrink: 0;
 }
-.kpi-label { font-size: 0.75rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
-.kpi-value { font-size: 1.55rem; font-weight: 800; color: var(--text-dark); line-height: 1.15; margin-top: 2px; }
-.kpi-sub { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
+.kpi-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.kpi-value {
+  font-size: 1.55rem;
+  font-weight: 800;
+  color: var(--text-dark);
+  line-height: 1.15;
+  margin-top: 2px;
+}
+.kpi-sub {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
 
-/* Banner Generator Soal di Dashboard */
-.dash-gemini-banner {
-  background: var(--gemini-grad);
-  color: #fff;
+/* ==================== DASHBOARD & GENERAL BOXES ==================== */
+.box {
+  background: #fff;
   border-radius: 18px;
-  padding: 1.15rem 1.4rem;
-  margin-bottom: 1.5rem;
+  box-shadow: var(--card-shadow);
+  border: 1px solid rgba(102, 88, 245, 0.08);
+  padding: 1.35rem;
+  margin-bottom: 1.25rem;
+}
+.chart-card-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
   flex-wrap: wrap;
-  gap: 14px;
-  box-shadow: 0 10px 26px rgba(108, 92, 231, 0.24);
 }
-.dash-gemini-banner .title,
-.dash-gemini-banner .subtitle {
-  color: #fff !important;
-  margin: 0 !important;
+.chart-card-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: var(--text-dark);
 }
-.dash-gemini-banner .subtitle {
-  opacity: 0.92;
-  font-size: 0.84rem !important;
-  margin-top: 3px !important;
+.chart-title-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: #f0edff;
+  color: var(--primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.82rem;
+}
+.chart-range-select {
+  height: 32px;
+  padding: 0 26px 0 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(102, 88, 245, 0.18);
+  background: #faf9ff;
+  color: #4b5070;
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
 }
 
-/* Panel Tab Generator Soal */
+/* ==================== GENERATOR TAB CARD ==================== */
 .gemini-panel-card {
   background: #ffffff;
   border-radius: 18px;
   overflow: hidden;
-  border: 1px solid rgba(108, 92, 231, 0.18);
-  box-shadow: 0 12px 32px rgba(95, 39, 205, 0.12);
+  border: 1px solid rgba(102, 88, 245, 0.14);
+  box-shadow: var(--card-shadow);
 }
 .gemini-panel-header {
   background: var(--gemini-grad);
@@ -300,28 +830,23 @@ body {
   color: #fff !important;
   margin: 0 !important;
 }
-.gemini-panel-header .subtitle {
-  opacity: 0.92;
-  font-size: 0.82rem !important;
-  margin-top: 2px !important;
-}
 .gemini-panel-body {
   padding: 2.25rem 1.5rem;
   background: linear-gradient(180deg, #faf9ff 0%, #ffffff 100%);
   text-align: center;
 }
 .gemini-live-badge {
-  width: 70px;
-  height: 70px;
+  width: 68px;
+  height: 68px;
   border-radius: 20px;
   background: var(--gemini-grad);
   color: #fff;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.85rem;
+  font-size: 1.8rem;
   margin-bottom: 1rem;
-  box-shadow: 0 12px 26px rgba(108, 92, 231, 0.3);
+  box-shadow: 0 12px 26px rgba(102, 88, 245, 0.3);
 }
 .gemini-url-chip {
   display: inline-flex;
@@ -334,30 +859,30 @@ body {
   font-size: 0.82rem;
   font-weight: 600;
   margin: 0.65rem 0 1.25rem;
-  border: 1px solid rgba(108, 92, 231, 0.2);
+  border: 1px solid rgba(102, 88, 245, 0.2);
   word-break: break-all;
 }
 
-/* Tables & Controls */
-.table { background: transparent; font-size: 0.9rem; }
+/* ==================== TABLES & CONTROLS ==================== */
+.table { background: transparent; font-size: 0.88rem; }
 .table thead th {
-  font-size: 0.78rem;
+  font-size: 0.74rem;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--text-muted);
-  border-bottom: 2px solid rgba(108, 92, 231, 0.14);
+  border-bottom: 2px solid rgba(102, 88, 245, 0.12);
 }
 .table td, .table th { border-color: rgba(0, 0, 0, 0.05); vertical-align: middle; }
 .input, .select select, .textarea {
-  background: rgba(255, 255, 255, 0.88);
+  background: #fff;
   border-radius: 10px;
-  border: 1px solid rgba(108, 92, 231, 0.2);
+  border: 1px solid rgba(102, 88, 245, 0.2);
   font-family: inherit;
   transition: all 0.2s;
 }
 .input:focus, .select select:focus, .textarea:focus {
-  box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.18);
-  border-color: #6c5ce7;
+  box-shadow: 0 0 0 3px rgba(102, 88, 245, 0.16);
+  border-color: var(--primary);
 }
 .button {
   border-radius: 10px;
@@ -365,7 +890,7 @@ body {
   font-family: inherit;
   transition: all 0.2s;
 }
-.button:hover { transform: translateY(-1px); box-shadow: 0 5px 12px rgba(0, 0, 0, 0.1); }
+.button:hover { transform: translateY(-1px); box-shadow: 0 5px 12px rgba(0, 0, 0, 0.09); }
 .button.is-primary { background: var(--primary-grad); border: none; }
 .button.is-primary:hover { filter: brightness(1.04); }
 
@@ -380,38 +905,84 @@ body {
   border-left: 5px solid #f14668 !important;
 }
 
-/* PRINT LAYOUT */
+/* ==================== PRINT LAYOUT ==================== */
 @media print {
   body { background: white !important; padding: 0 !important; margin: 0 !important; }
-  #app, .section, .box { background: white !important; box-shadow: none !important; border: none !important; margin: 0 !important; padding: 0 !important; }
-  .header-bar, .tabs, .tabs-wrapper, .modal, .button, .field, select, input, label, hr, .no-print { display: none !important; }
-  .tab-content { display: none !important; padding: 0 !important; }
+  .app-sidebar, .sidebar-backdrop, .topbar, .pill-nav-row, .page-head, .dash-gemini-banner, .modal, .button, .field, select, input, label, hr, .no-print { display: none !important; }
+  .app-layout, .app-main, .content-shell, .box { display: block !important; background: white !important; box-shadow: none !important; border: none !important; margin: 0 !important; padding: 0 !important; }
+  .tab-content { display: none !important; }
   .tab-content.is-active { display: block !important; }
   .table { width: 100% !important; border-collapse: collapse !important; }
   .table th, .table td { border: 1px solid #ddd !important; padding: 8px !important; color: black !important; }
-  #cetak-guru-select, #cetak-mapel-select, #rekap-absensi-siswa-select { display: none !important; }
   .print-header-only { display: block !important; text-align: center; margin-bottom: 20px; font-weight: bold; font-size: 1.2rem; }
 }
 
-/* RESPONSIVE MOBILE */
-@media screen and (max-width: 768px) {
-  body { padding: 10px; }
-  .section, .box { padding: 1rem; border-radius: 16px; }
-  .header-bar { flex-direction: column; align-items: flex-start; gap: 12px; }
-  .user-panel { width: 100%; justify-content: space-between; border-top: 1px solid rgba(0, 0, 0, 0.06); padding-top: 10px; }
-  .table-container { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-  .tabs.is-toggle li a { font-size: 0.8rem; padding: 0.5rem 0.78rem; }
-  .kpi-card { padding: 0.9rem; gap: 10px; }
-  .kpi-icon { width: 40px; height: 40px; font-size: 1rem; }
-  .kpi-value { font-size: 1.25rem; }
+/* ==================== RESPONSIVE ==================== */
+@media screen and (max-width: 1024px) {
+  .app-sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    transform: translateX(-105%);
+    box-shadow: 16px 0 40px rgba(31, 35, 64, 0.16);
+  }
+  .app-sidebar.is-open {
+    transform: translateX(0);
+  }
+  .mobile-menu-btn {
+    display: inline-flex;
+  }
+  .app-main {
+    padding: 14px 14px 28px;
+  }
+  .content-shell {
+    padding: 16px;
+    border-radius: 20px;
+  }
+}
+
+@media screen and (max-width: 640px) {
+  .topbar {
+    gap: 10px;
+  }
+  .topbar-left {
+    max-width: 100%;
+    order: 2;
+    width: 100%;
+  }
+  .topbar-right {
+    order: 1;
+    width: 100%;
+    justify-content: space-between;
+  }
+  .kpi-card {
+    padding: 12px;
+    gap: 10px;
+  }
+  .kpi-icon {
+    width: 38px;
+    height: 38px;
+    font-size: 0.98rem;
+  }
+  .kpi-value {
+    font-size: 1.25rem;
+  }
+  .dash-gemini-banner {
+    padding: 14px;
+  }
+  .dash-gemini-cta {
+    width: 100%;
+    justify-content: center;
+  }
 }
 </style>
 </head>
 <body>
 
-<!-- MODAL LOGIN -->
+<!-- ==================== MODAL LOGIN ==================== -->
 <div id="auth-modal" class="modal is-active">
-  <div class="modal-background" style="background: rgba(34, 38, 61, 0.45); backdrop-filter: blur(8px);"></div>
+  <div class="modal-background" style="background: rgba(31, 35, 64, 0.42); backdrop-filter: blur(8px);"></div>
   <div class="modal-content px-3">
     <div class="box login-card">
       <div class="login-logo"><i class="fas fa-graduation-cap"></i></div>
@@ -428,9 +999,12 @@ body {
         </div>
         <div class="field">
           <label class="label is-size-7 has-text-grey">Password</label>
-          <div class="control has-icons-left">
+          <div class="control has-icons-left password-wrap">
             <input class="input is-medium" type="password" id="login-password" placeholder="Masukkan password" autocomplete="current-password" required>
             <span class="icon is-small is-left"><i class="fas fa-lock"></i></span>
+            <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('login-password', this)" aria-label="Tampilkan atau sembunyikan password" title="Lihat / Sembunyikan Password">
+              <i class="fas fa-eye"></i>
+            </button>
           </div>
         </div>
         <div class="field mt-5">
@@ -444,477 +1018,614 @@ body {
   </div>
 </div>
 
-<!-- MAIN APP -->
-<div id="app" class="container is-fluid" style="display:none;">
-  <div class="header-bar section">
-    <div class="brand-wrap">
-      <div class="brand-icon"><i class="fas fa-graduation-cap"></i></div>
-      <div class="header-text">
-        <h1 class="title is-4">Merry Education</h1>
-        <p class="subtitle is-6">Sistem Informasi Akademik & Kehadiran</p>
-      </div>
-    </div>
+<!-- ==================== MAIN APP ==================== -->
+<div id="app" style="display:none;">
+  <div class="sidebar-backdrop" id="sidebar-backdrop" onclick="toggleSidebar(false)"></div>
 
-    <div class="user-panel">
-      <div class="is-flex is-align-items-center" style="gap: 12px;">
-        <img id="user-foto" src="https://ui-avatars.com/api/?name=User&background=6c5ce7&color=fff" class="profile-pic" alt="Profil">
+  <div class="app-layout">
+    <!-- SIDEBAR KIRI -->
+    <aside class="app-sidebar no-print" id="app-sidebar">
+      <div class="sidebar-brand">
+        <div class="sidebar-brand-icon"><i class="fas fa-graduation-cap"></i></div>
         <div>
-          <p class="has-text-weight-bold mb-0" style="line-height: 1.2;" id="user-info"></p>
-          <div class="is-flex is-align-items-center mt-1" style="gap: 6px; flex-wrap: wrap;">
-            <span class="tag is-link is-light is-rounded has-text-weight-semibold" id="user-role"></span>
-            <span class="sync-pill" id="sync-status-pill" title="Status sinkronisasi data">
-              <span class="sync-dot"></span>
-              <span id="sync-status-text">Tersinkron</span>
-            </span>
-          </div>
-        </div>
-      </div>
-      <div class="buttons are-small mb-0">
-        <button class="button is-info is-light" id="btn-manual-sync" onclick="manualSync()" title="Perbarui data sekarang">
-          <span class="icon"><i class="fas fa-sync-alt"></i></span>
-          <span class="is-hidden-mobile">Sync</span>
-        </button>
-        <button class="button is-light" onclick="openSettings()" title="Pengaturan Akun">
-          <span class="icon"><i class="fas fa-cog"></i></span>
-          <span>Akun</span>
-        </button>
-        <button class="button is-danger is-light" onclick="logout()" title="Keluar">
-          <span class="icon"><i class="fas fa-sign-out-alt"></i></span>
-          <span>Logout</span>
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <div id="main-content" class="section">
-    <div class="tabs-wrapper">
-      <div class="tabs is-toggle is-fullwidth">
-        <ul>
-          <li class="is-active" data-target="dashboard-tab"><a><span class="icon"><i class="fas fa-chart-pie"></i></span><span>Dasbor</span></a></li>
-          <li data-target="kehadiran-tab"><a><span class="icon"><i class="fas fa-user-check"></i></span><span>Kehadiran</span></a></li>
-          <li data-target="laporan-tab"><a><span class="icon"><i class="fas fa-book-open"></i></span><span>Lap. Belajar</span></a></li>
-          <li data-target="jadwal-ulangan-tab"><a><span class="icon"><i class="fas fa-calendar-alt"></i></span><span>Jadwal Ulangan</span></a></li>
-          <li data-target="nilai-tab"><a><span class="icon"><i class="fas fa-medal"></i></span><span>Nilai Siswa</span></a></li>
-          <li data-target="rekap-absensi-tab"><a><span class="icon"><i class="fas fa-chart-line"></i></span><span>Rekap Absensi Siswa</span></a></li>
-          <li data-target="cetak-laporan-tab"><a><span class="icon"><i class="fas fa-print"></i></span><span>Cetak Laporan</span></a></li>
-          <li data-target="manajemen-siswa-tab"><a><span class="icon"><i class="fas fa-users-cog"></i></span><span>Manajemen Siswa</span></a></li>
-          <li data-target="generator-soal-tab"><a><span class="icon"><i class="fas fa-wand-magic-sparkles"></i></span><span>Generator Soal</span></a></li>
-        </ul>
-      </div>
-    </div>
-
-    <!-- TAB 1: DASHBOARD -->
-    <div id="dashboard-tab" class="tab-content is-active">
-      <div class="is-flex is-justify-content-space-between is-align-items-center is-flex-wrap-wrap mb-4" style="gap: 10px;">
-        <div>
-          <h2 class="title is-4 mb-1">Informasi Paket Les & Analitik</h2>
-          <p class="is-size-7 has-text-grey" id="dashboard-date-label"></p>
+          <div class="sidebar-brand-title">Merry Education</div>
+          <div class="sidebar-brand-sub">Sistem Informasi Akademik & Kehadiran</div>
         </div>
       </div>
 
-      <!-- Widget Generator Soal Tersemat di Dasbor (Murni Akun Gemini Masing-masing) -->
-      <div class="dash-gemini-banner no-print">
-        <div class="is-flex is-align-items-center" style="gap: 14px;">
-          <div style="width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,0.22);display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0;">
-            <i class="fas fa-wand-magic-sparkles"></i>
-          </div>
-          <div>
-            <h3 class="title is-5">Generator Pembuat Soal Otomatis (Gemini)</h3>
-            <p class="subtitle is-7">Unggah kisi-kisi atau contoh soal menggunakan akun Gemini masing-masing (tanpa API Key).</p>
-          </div>
-        </div>
-        <div class="buttons mb-0">
-          <button type="button" class="button is-white has-text-weight-bold" style="color: #5f27cd;" onclick="openGeminiGeneratorWindow()">
-            <span class="icon"><i class="fas fa-rocket"></i></span>
-            <span>Buka Generator Soal</span>
+      <nav class="sidebar-nav">
+        <button type="button" class="side-item is-active" data-side-target="dashboard-tab" onclick="switchTab('dashboard-tab')">
+          <span class="side-item-left"><i class="fas fa-th-large"></i><span>Dashboard</span></span>
+        </button>
+
+        <div class="side-group" id="group-master">
+          <button type="button" class="side-item" onclick="toggleSideGroup('group-master')">
+            <span class="side-item-left"><i class="fas fa-database"></i><span>Data Master</span></span>
+            <i class="fas fa-chevron-down side-chevron"></i>
           </button>
+          <div class="side-submenu">
+            <button type="button" class="side-subitem" data-side-target="manajemen-siswa-tab" onclick="switchTab('manajemen-siswa-tab')"><i class="fas fa-users-cog"></i><span>Manajemen Siswa</span></button>
+            <button type="button" class="side-subitem" data-side-target="jadwal-ulangan-tab" onclick="switchTab('jadwal-ulangan-tab')"><i class="fas fa-calendar-alt"></i><span>Jadwal Ulangan</span></button>
+            <button type="button" class="side-subitem" data-side-target="generator-soal-tab" onclick="switchTab('generator-soal-tab')"><i class="fas fa-wand-magic-sparkles"></i><span>Generator Soal</span></button>
+          </div>
+        </div>
+
+        <button type="button" class="side-item" data-side-target="kehadiran-tab" onclick="switchTab('kehadiran-tab')">
+          <span class="side-item-left"><i class="fas fa-calendar-check"></i><span>Kehadiran</span></span>
+        </button>
+
+        <div class="side-group" id="group-laporan">
+          <button type="button" class="side-item" onclick="toggleSideGroup('group-laporan')">
+            <span class="side-item-left"><i class="fas fa-chart-bar"></i><span>Laporan</span></span>
+            <i class="fas fa-chevron-down side-chevron"></i>
+          </button>
+          <div class="side-submenu">
+            <button type="button" class="side-subitem" data-side-target="laporan-tab" onclick="switchTab('laporan-tab')"><i class="fas fa-book-open"></i><span>Lap. Belajar</span></button>
+            <button type="button" class="side-subitem" data-side-target="nilai-tab" onclick="switchTab('nilai-tab')"><i class="fas fa-medal"></i><span>Nilai Siswa</span></button>
+            <button type="button" class="side-subitem" data-side-target="rekap-absensi-tab" onclick="switchTab('rekap-absensi-tab')"><i class="fas fa-chart-line"></i><span>Rekap Absensi Siswa</span></button>
+            <button type="button" class="side-subitem" data-side-target="cetak-laporan-tab" onclick="switchTab('cetak-laporan-tab')"><i class="fas fa-print"></i><span>Cetak Laporan</span></button>
+          </div>
+        </div>
+
+        <div class="side-group" id="group-pengaturan">
+          <button type="button" class="side-item" onclick="toggleSideGroup('group-pengaturan')">
+            <span class="side-item-left"><i class="fas fa-cog"></i><span>Pengaturan</span></span>
+            <i class="fas fa-chevron-down side-chevron"></i>
+          </button>
+          <div class="side-submenu">
+            <button type="button" class="side-subitem" onclick="openSettings(); toggleSidebar(false);"><i class="fas fa-user-edit"></i><span>Pengaturan Akun</span></button>
+            <button type="button" class="side-subitem" onclick="manualSync(); toggleSidebar(false);"><i class="fas fa-sync-alt"></i><span>Sinkronisasi Data</span></button>
+          </div>
+        </div>
+
+        <button type="button" class="side-item" onclick="openHelpModal(); toggleSidebar(false);">
+          <span class="side-item-left"><i class="fas fa-question-circle"></i><span>Bantuan</span></span>
+        </button>
+
+        <button type="button" class="side-item" onclick="logout()">
+          <span class="side-item-left"><i class="fas fa-sign-out-alt"></i><span>Keluar</span></span>
+        </button>
+      </nav>
+
+      <!-- Kartu Selamat Datang Sidebar -->
+      <div class="sidebar-welcome-card">
+        <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <circle cx="40" cy="40" r="36" fill="#E3DCFF"/>
+          <circle cx="40" cy="28" r="12" fill="#FFD1B3"/>
+          <path d="M28 25C29 16 47 14 52 24C48 21 36 20 28 25Z" fill="#3B3F6B"/>
+          <circle cx="36" cy="28" r="1.4" fill="#2B2E4A"/>
+          <circle cx="44" cy="28" r="1.4" fill="#2B2E4A"/>
+          <path d="M37 32C38.5 34 41.5 34 43 32" stroke="#D97A66" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M22 64C23 50 31 44 40 44C49 44 57 50 58 64H22Z" fill="#6355F6"/>
+          <rect x="27" y="51" width="26" height="15" rx="3" fill="#464C78"/>
+          <rect x="29" y="53" width="22" height="11" rx="2" fill="#C9C3FF"/>
+          <rect x="23" y="65" width="34" height="3" rx="1.5" fill="#363B63"/>
+        </svg>
+        <div>
+          <div class="sidebar-welcome-title">Selamat datang di<br><strong>Merry Education</strong></div>
+          <div class="sidebar-welcome-sub">Belajar lebih mudah, lebih baik!</div>
         </div>
       </div>
+    </aside>
 
-      <div class="columns is-multiline is-mobile mb-4">
-        <div class="column is-half-mobile is-one-quarter-desktop">
-          <div class="kpi-card">
-            <div class="kpi-icon" style="background: rgba(108, 92, 231, 0.14); color: #6c5ce7;"><i class="fas fa-user-graduate"></i></div>
+    <!-- KONTEN UTAMA -->
+    <div class="app-main">
+      <!-- TOPBAR -->
+      <header class="topbar no-print">
+        <div class="topbar-left">
+          <button type="button" class="mobile-menu-btn" onclick="toggleSidebar(true)" aria-label="Buka menu">
+            <i class="fas fa-bars"></i>
+          </button>
+          <div class="topbar-search-wrap">
+            <i class="fas fa-search"></i>
+            <input type="text" class="topbar-search-input" id="global-menu-search" placeholder="Cari menu atau fitur..." autocomplete="off" oninput="handleGlobalSearch(this.value)" onfocus="handleGlobalSearch(this.value)">
+            <div class="search-dropdown" id="global-search-dropdown"></div>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="user-chip" onclick="openSettings()" title="Klik untuk Pengaturan Akun">
+            <img id="user-foto" src="https://ui-avatars.com/api/?name=User&background=6658f5&color=fff" class="user-avatar-img" alt="Profil">
             <div>
-              <div class="kpi-label">Siswa Aktif</div>
-              <div class="kpi-value" id="kpi-total-siswa">0</div>
-              <div class="kpi-sub">Terdaftar aktif</div>
-            </div>
-          </div>
-        </div>
-        <div class="column is-half-mobile is-one-quarter-desktop">
-          <div class="kpi-card">
-            <div class="kpi-icon" style="background: rgba(46, 204, 113, 0.15); color: #27ae60;"><i class="fas fa-check-circle"></i></div>
-            <div>
-              <div class="kpi-label">Hadir Hari Ini</div>
-              <div class="kpi-value" id="kpi-hadir-hari-ini">0</div>
-              <div class="kpi-sub" id="kpi-hadir-pct">0% kehadiran</div>
-            </div>
-          </div>
-        </div>
-        <div class="column is-half-mobile is-one-quarter-desktop">
-          <div class="kpi-card">
-            <div class="kpi-icon" style="background: rgba(241, 70, 104, 0.14); color: #e84393;"><i class="fas fa-bell"></i></div>
-            <div>
-              <div class="kpi-label">Ulangan 3 Hari</div>
-              <div class="kpi-value" id="kpi-ulangan-dekat">0</div>
-              <div class="kpi-sub">Perlu pendampingan</div>
-            </div>
-          </div>
-        </div>
-        <div class="column is-half-mobile is-one-quarter-desktop">
-          <div class="kpi-card">
-            <div class="kpi-icon" style="background: rgba(9, 132, 227, 0.14); color: #0984e3;"><i class="fas fa-award"></i></div>
-            <div>
-              <div class="kpi-label">Rata-rata Nilai</div>
-              <div class="kpi-value" id="kpi-rata-nilai">-</div>
-              <div class="kpi-sub">Evaluasi tersimpan</div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="columns is-multiline">
-        <div class="column is-half-desktop is-full-tablet">
-          <div class="box">
-            <h3 class="subtitle is-6 has-text-weight-bold has-text-centered">Kehadiran 7 Hari Terakhir (Berdasarkan Paket)</h3>
-            <canvas id="chart-mingguan"></canvas>
-          </div>
-        </div>
-        <div class="column is-half-desktop is-full-tablet">
-          <div class="box">
-            <h3 class="subtitle is-6 has-text-weight-bold has-text-centered">Kehadiran Bulan Ini (Berdasarkan Paket)</h3>
-            <canvas id="chart-bulanan"></canvas>
-          </div>
-        </div>
-      </div>
-
-      <div class="columns is-multiline">
-        <div class="column is-half-desktop is-full-tablet">
-          <div class="box" style="height: 100%;">
-            <h3 class="subtitle is-6 has-text-weight-bold">Distribusi Siswa per Paket Les</h3>
-            <div class="table-container">
-              <table class="table is-fullwidth is-striped is-hoverable" id="tabel-distribusi-paket">
-                <thead><tr><th>Nama Paket Les</th><th>Jumlah Siswa Aktif</th></tr></thead>
-                <tbody></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-        <div class="column is-half-desktop is-full-tablet">
-          <div class="box" style="height: 100%;">
-            <h3 class="subtitle is-6 has-text-weight-bold has-text-danger"><i class="fas fa-exclamation-triangle mr-1"></i> Peringatan Kehadiran (di bawah 70%)</h3>
-            <p class="is-size-7 has-text-grey mb-2">Daftar siswa yang perlu diingatkan untuk didatangkan les.</p>
-            <div class="table-container">
-              <table class="table is-fullwidth is-striped is-hoverable" id="tabel-peringatan-kehadiran">
-                <thead><tr><th>Nama Siswa</th><th>Paket</th><th>Persentase Hadir</th></tr></thead>
-                <tbody></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- TAB 2: KEHADIRAN -->
-    <div id="kehadiran-tab" class="tab-content">
-      <div class="columns is-mobile mb-4 has-text-centered">
-        <div class="column">
-          <div class="box p-3 mb-0" style="border-left: 4px solid #3273dc;">
-            <p class="heading mb-1">Total Siswa Anda</p>
-            <p class="title is-4 has-text-info" id="count-total-siswa">0</p>
-          </div>
-        </div>
-        <div class="column">
-          <div class="box p-3 mb-0 has-background-success-light" style="border-left: 4px solid #48c774;">
-            <p class="heading mb-1">Sudah Datang</p>
-            <p class="title is-4 has-text-success" id="count-hadir">0</p>
-          </div>
-        </div>
-        <div class="column">
-          <div class="box p-3 mb-0 has-background-danger-light" style="border-left: 4px solid #f14668;">
-            <p class="heading mb-1">Belum Datang</p>
-            <p class="title is-4 has-text-danger" id="count-belum">0</p>
-          </div>
-        </div>
-      </div>
-
-      <article class="message is-info is-small mb-4"><div class="message-body">
-        Siswa yang memiliki ulangan <strong>Besok</strong> akan berwarna <span class="has-text-danger has-text-weight-bold">Merah</span>, dan <strong>Lusa</strong> berwarna <span class="has-text-info has-text-weight-bold">Biru</span>. Warna indikator akan tetap dipertahankan meskipun siswa sudah diproses absennya.
-      </div></article>
-
-      <div class="columns is-multiline">
-        <div class="column is-one-third-desktop is-full-tablet">
-          <h2 class="title is-5 mb-2">Input Kehadiran</h2>
-          <div class="field is-grouped">
-            <div class="control is-expanded">
-              <input class="input" type="text" id="search-nama-kehadiran" placeholder="Cari / Filter Nama..." onkeyup="filterKehadiran()">
-            </div>
-            <div class="control">
-              <div class="select">
-                <select id="filter-jenjang-kehadiran" onchange="filterKehadiran()"></select>
+              <div class="user-chip-name"><span id="user-info">Pengguna</span> <i class="fas fa-chevron-down ml-1" style="font-size:0.65rem;color:#8e94b2;"></i></div>
+              <div class="user-chip-meta">
+                <span class="role-pill"><span>•</span> <span id="user-role">Guru</span></span>
+                <span class="sync-pill" id="sync-status-pill">
+                  <span class="sync-dot"></span>
+                  <span id="sync-status-text">Tersinkron</span>
+                </span>
               </div>
             </div>
           </div>
-          <div class="table-container">
-            <table class="table is-striped is-hoverable is-fullwidth kehadiran-input-table">
-              <thead><tr><th>No</th><th>Nama (Paket)</th><th>Status</th><th>Aksi</th></tr></thead>
-              <tbody id="kehadiran-input-table"></tbody>
-            </table>
+
+          <button type="button" class="icon-circle-btn" id="btn-manual-sync" onclick="manualSync()" title="Sinkronisasi data terbaru">
+            <i class="fas fa-sync-alt"></i>
+          </button>
+
+          <button type="button" class="icon-circle-btn" onclick="openNotifModal()" title="Notifikasi Ulangan & Kehadiran">
+            <i class="far fa-bell"></i>
+            <span class="notif-badge" id="notif-count-badge">0</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- MAIN CARD CONTAINER -->
+      <main class="content-shell">
+        <!-- HEADER JUDUL HALAMAN -->
+        <div class="page-head no-print">
+          <div class="page-head-left">
+            <div class="page-head-icon"><i class="fas fa-chart-column" id="page-head-icon-el"></i></div>
+            <div>
+              <h1 class="page-head-title" id="page-head-title">Informasi Paket Les & Analitik</h1>
+              <p class="page-head-sub" id="page-head-sub">Pantau performa dan analitik paket pembelajaran secara menyeluruh.</p>
+            </div>
+          </div>
+          <div class="is-size-7 has-text-grey has-text-weight-semibold" id="dashboard-date-label"></div>
+        </div>
+
+        <!-- PIL NAVIGASI CEPAT BERWARNA -->
+        <div class="pill-nav-row no-print">
+          <div class="pill-tabs-scroll" id="pill-tabs-scroll">
+            <button type="button" class="pill-tab-btn is-active" data-target="dashboard-tab" onclick="switchTab('dashboard-tab')"><i class="fas fa-chart-pie"></i><span>Dasbor</span></button>
+            <button type="button" class="pill-tab-btn" data-target="kehadiran-tab" onclick="switchTab('kehadiran-tab')"><i class="fas fa-user-check"></i><span>Kehadiran</span></button>
+            <button type="button" class="pill-tab-btn" data-target="laporan-tab" onclick="switchTab('laporan-tab')"><i class="fas fa-book-open"></i><span>Lap. Belajar</span></button>
+            <button type="button" class="pill-tab-btn" data-target="jadwal-ulangan-tab" onclick="switchTab('jadwal-ulangan-tab')"><i class="fas fa-calendar-alt"></i><span>Jadwal Ulangan</span></button>
+            <button type="button" class="pill-tab-btn" data-target="nilai-tab" onclick="switchTab('nilai-tab')"><i class="fas fa-trophy"></i><span>Nilai Siswa</span></button>
+            <button type="button" class="pill-tab-btn" data-target="rekap-absensi-tab" onclick="switchTab('rekap-absensi-tab')"><i class="fas fa-list-check"></i><span>Rekap Absensi Siswa</span></button>
+            <button type="button" class="pill-tab-btn" data-target="cetak-laporan-tab" onclick="switchTab('cetak-laporan-tab')"><i class="fas fa-print"></i><span>Cetak Laporan</span></button>
+            <button type="button" class="pill-tab-btn" data-target="manajemen-siswa-tab" onclick="switchTab('manajemen-siswa-tab')"><i class="fas fa-users"></i><span>Manajemen Siswa</span></button>
+            <button type="button" class="pill-tab-btn" data-target="generator-soal-tab" onclick="switchTab('generator-soal-tab')"><i class="fas fa-wand-magic-sparkles"></i><span>Generator Soal</span></button>
+          </div>
+          <button type="button" class="pill-scroll-next" onclick="scrollPillTabs()" title="Geser menu ke kanan">
+            <i class="fas fa-chevron-right"></i>
+          </button>
+        </div>
+
+        <!-- ==================== TAB 1: DASHBOARD ==================== -->
+        <div id="dashboard-tab" class="tab-content is-active">
+          <!-- Banner Generator Soal -->
+          <div class="dash-gemini-banner no-print">
+            <div class="dash-gemini-left">
+              <div class="dash-gemini-icon"><i class="fas fa-wand-magic-sparkles"></i></div>
+              <div>
+                <div class="dash-gemini-title">Generator Pembuat Soal Otomatis (Gemini)</div>
+                <div class="dash-gemini-sub">Unggah file kisi-kisi atau contoh soal, lalu buat soal otomatis menggunakan akun Gemini masing-masing (tanpa API Key).</div>
+              </div>
+            </div>
+            <button type="button" class="dash-gemini-cta" onclick="openGeminiGeneratorWindow()">
+              <i class="fas fa-rocket"></i>
+              <span>Buka Generator Soal →</span>
+            </button>
+          </div>
+
+          <!-- 4 Kartu KPI -->
+          <div class="columns is-multiline is-mobile mb-3">
+            <div class="column is-half-mobile is-one-quarter-desktop">
+              <div class="kpi-card">
+                <div class="kpi-icon" style="background: #f0edff; color: #6658f5;"><i class="fas fa-layer-group"></i></div>
+                <div>
+                  <div class="kpi-label">Siswa Aktif</div>
+                  <div class="kpi-value" id="kpi-total-siswa">0</div>
+                  <div class="kpi-sub">Total siswa aktif</div>
+                </div>
+              </div>
+            </div>
+            <div class="column is-half-mobile is-one-quarter-desktop">
+              <div class="kpi-card">
+                <div class="kpi-icon" style="background: #e8fbf1; color: #27ae60;"><i class="fas fa-clock"></i></div>
+                <div>
+                  <div class="kpi-label">Hadir Hari Ini</div>
+                  <div class="kpi-value" id="kpi-hadir-hari-ini">0</div>
+                  <div class="kpi-sub" id="kpi-hadir-pct">0% dari total siswa</div>
+                </div>
+              </div>
+            </div>
+            <div class="column is-half-mobile is-one-quarter-desktop">
+              <div class="kpi-card">
+                <div class="kpi-icon" style="background: #ffedf2; color: #f14668;"><i class="fas fa-bell"></i></div>
+                <div>
+                  <div class="kpi-label">Ulangan 3 Hari</div>
+                  <div class="kpi-value" id="kpi-ulangan-dekat">0</div>
+                  <div class="kpi-sub" id="kpi-rata-nilai-sub">Rata-rata nilai: -</div>
+                </div>
+              </div>
+            </div>
+            <div class="column is-half-mobile is-one-quarter-desktop">
+              <div class="kpi-card">
+                <div class="kpi-icon" style="background: #eaf4ff; color: #2f80ed;"><i class="fas fa-file-lines"></i></div>
+                <div>
+                  <div class="kpi-label">Data Paket Les</div>
+                  <div class="kpi-value" id="kpi-jumlah-paket">0</div>
+                  <div class="kpi-sub">Paket tersedia</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2 Grafik Kehadiran -->
+          <div class="columns is-multiline">
+            <div class="column is-half-desktop is-full-tablet">
+              <div class="box" style="height: 100%;">
+                <div class="chart-card-head">
+                  <div class="chart-card-title">
+                    <span class="chart-title-icon"><i class="fas fa-chart-simple"></i></span>
+                    <span>Kehadiran 7 Hari Terakhir (Berdasarkan Paket)</span>
+                  </div>
+                  <select class="chart-range-select" id="chart-mingguan-range" onchange="renderDashboardPaket()">
+                    <option value="7">7 Hari</option>
+                    <option value="14">14 Hari</option>
+                    <option value="30">30 Hari</option>
+                  </select>
+                </div>
+                <canvas id="chart-mingguan" style="max-height: 270px;"></canvas>
+              </div>
+            </div>
+
+            <div class="column is-half-desktop is-full-tablet">
+              <div class="box" style="height: 100%;">
+                <div class="chart-card-head">
+                  <div class="chart-card-title">
+                    <span class="chart-title-icon"><i class="fas fa-graduation-cap"></i></span>
+                    <span>Kehadiran Bulanan (Berdasarkan Paket)</span>
+                  </div>
+                  <select class="chart-range-select" id="chart-bulanan-range" onchange="renderDashboardPaket()">
+                    <option value="month">Bulan Ini</option>
+                    <option value="12months">12 Bulan</option>
+                  </select>
+                </div>
+                <canvas id="chart-bulanan" style="max-height: 270px;"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Distribusi Paket & Peringatan Kehadiran -->
+          <div class="columns is-multiline mt-1">
+            <div class="column is-half-desktop is-full-tablet">
+              <div class="box" style="height: 100%;">
+                <h3 class="subtitle is-6 has-text-weight-bold">Distribusi Siswa per Paket Les</h3>
+                <div class="table-container">
+                  <table class="table is-fullwidth is-striped is-hoverable" id="tabel-distribusi-paket">
+                    <thead><tr><th>Nama Paket Les</th><th>Jumlah Siswa Aktif</th></tr></thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+            <div class="column is-half-desktop is-full-tablet">
+              <div class="box" style="height: 100%;">
+                <h3 class="subtitle is-6 has-text-weight-bold has-text-danger"><i class="fas fa-exclamation-triangle mr-1"></i> Peringatan Kehadiran (di bawah 70%)</h3>
+                <p class="is-size-7 has-text-grey mb-2">Daftar siswa yang perlu diingatkan untuk didatangkan les.</p>
+                <div class="table-container">
+                  <table class="table is-fullwidth is-striped is-hoverable" id="tabel-peringatan-kehadiran">
+                    <thead><tr><th>Nama Siswa</th><th>Paket</th><th>Persentase Hadir</th></tr></thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
-        <div class="column is-one-third-desktop is-half-tablet">
-          <h2 class="title is-5 has-text-success mb-2">Hadir Hari Ini</h2>
-          <div class="table-container">
-            <table class="table is-fullwidth is-striped">
-              <thead><tr><th>No</th><th>Nama Siswa</th></tr></thead>
-              <tbody id="kehadiran-hadir-table"></tbody>
-            </table>
+        <!-- ==================== TAB 2: KEHADIRAN ==================== -->
+        <div id="kehadiran-tab" class="tab-content">
+          <div class="columns is-mobile mb-4 has-text-centered">
+            <div class="column">
+              <div class="box p-3 mb-0" style="border-left: 4px solid #3273dc;">
+                <p class="heading mb-1">Total Siswa Anda</p>
+                <p class="title is-4 has-text-info" id="count-total-siswa">0</p>
+              </div>
+            </div>
+            <div class="column">
+              <div class="box p-3 mb-0 has-background-success-light" style="border-left: 4px solid #48c774;">
+                <p class="heading mb-1">Sudah Datang</p>
+                <p class="title is-4 has-text-success" id="count-hadir">0</p>
+              </div>
+            </div>
+            <div class="column">
+              <div class="box p-3 mb-0 has-background-danger-light" style="border-left: 4px solid #f14668;">
+                <p class="heading mb-1">Belum Datang</p>
+                <p class="title is-4 has-text-danger" id="count-belum">0</p>
+              </div>
+            </div>
+          </div>
+
+          <article class="message is-info is-small mb-4"><div class="message-body">
+            Siswa yang memiliki ulangan <strong>Besok</strong> akan berwarna <span class="has-text-danger has-text-weight-bold">Merah</span>, dan <strong>Lusa</strong> berwarna <span class="has-text-info has-text-weight-bold">Biru</span>. Warna indikator akan tetap dipertahankan meskipun siswa sudah diproses absennya.
+          </div></article>
+
+          <div class="columns is-multiline">
+            <div class="column is-one-third-desktop is-full-tablet">
+              <div class="box">
+                <h2 class="title is-5 mb-3">Input Kehadiran</h2>
+                <div class="field is-grouped">
+                  <div class="control is-expanded">
+                    <input class="input" type="text" id="search-nama-kehadiran" placeholder="Cari / Filter Nama..." onkeyup="filterKehadiran()">
+                  </div>
+                  <div class="control">
+                    <div class="select">
+                      <select id="filter-jenjang-kehadiran" onchange="filterKehadiran()"></select>
+                    </div>
+                  </div>
+                </div>
+                <div class="table-container">
+                  <table class="table is-striped is-hoverable is-fullwidth kehadiran-input-table">
+                    <thead><tr><th>No</th><th>Nama (Paket)</th><th>Status</th><th>Aksi</th></tr></thead>
+                    <tbody id="kehadiran-input-table"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div class="column is-one-third-desktop is-half-tablet">
+              <div class="box">
+                <h2 class="title is-5 has-text-success mb-3">Hadir Hari Ini</h2>
+                <div class="table-container">
+                  <table class="table is-fullwidth is-striped">
+                    <thead><tr><th>No</th><th>Nama Siswa</th></tr></thead>
+                    <tbody id="kehadiran-hadir-table"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div class="column is-one-third-desktop is-half-tablet">
+              <div class="box">
+                <h2 class="title is-5 has-text-danger mb-3">Tidak Hadir Hari Ini</h2>
+                <div class="table-container">
+                  <table class="table is-fullwidth is-striped">
+                    <thead><tr><th>No</th><th>Nama Siswa</th><th>Keterangan</th></tr></thead>
+                    <tbody id="kehadiran-tidak-hadir-table"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
-        <div class="column is-one-third-desktop is-half-tablet">
-          <h2 class="title is-5 has-text-danger mb-2">Tidak Hadir Hari Ini</h2>
-          <div class="table-container">
-            <table class="table is-fullwidth is-striped">
-              <thead><tr><th>No</th><th>Nama Siswa</th><th>Keterangan</th></tr></thead>
-              <tbody id="kehadiran-tidak-hadir-table"></tbody>
-            </table>
+        <!-- ==================== TAB 3: LAPORAN BELAJAR ==================== -->
+        <div id="laporan-tab" class="tab-content">
+          <div class="columns is-multiline">
+            <div class="column is-half-desktop is-full-tablet">
+              <div class="box">
+                <h2 class="title is-5 mb-4">Input Laporan Belajar</h2>
+                <div class="field">
+                  <label class="label">Pilih Siswa (Hadir Hari Ini)</label>
+                  <div class="control"><div class="select is-fullwidth"><select id="siswa-laporan-select"><option value="">-- Pilih Siswa --</option></select></div></div>
+                </div>
+                <div class="field">
+                  <label class="label">Materi</label>
+                  <div class="control"><input class="input" type="text" id="materi-input" placeholder="Contoh: Trigonometri"></div>
+                </div>
+                <div class="field">
+                  <label class="label">Catatan Guru</label>
+                  <div class="control"><textarea class="textarea" id="catatan-input" placeholder="Catatan perkembangan..."></textarea></div>
+                </div>
+                <button class="button is-primary is-fullwidth" onclick="submitLaporan(this)">Simpan Laporan</button>
+              </div>
+            </div>
+            <div class="column is-half-desktop is-full-tablet">
+              <div class="box" style="height: 100%; max-height: 500px; overflow-y: auto;">
+                <h3 class="title is-6">Riwayat Singkat</h3>
+                <div class="table-container">
+                  <table class="table is-striped is-fullwidth is-size-7" id="riwayat-laporan-table">
+                    <thead><tr><th>Tanggal</th><th>Siswa</th><th>Materi</th><th>Catatan Guru</th><th>Komentar Pengawas</th></tr></thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
-      </div>
-    </div>
 
-    <!-- TAB 3: LAPORAN BELAJAR -->
-    <div id="laporan-tab" class="tab-content">
-      <h2 class="title is-5">Input Laporan Belajar</h2>
-      <div class="columns is-multiline">
-        <div class="column is-half-desktop is-full-tablet">
-          <div class="field">
-            <label class="label">Pilih Siswa (Hadir Hari Ini)</label>
-            <div class="control"><div class="select is-fullwidth"><select id="siswa-laporan-select"><option value="">-- Pilih Siswa --</option></select></div></div>
+        <!-- ==================== TAB 4: JADWAL ULANGAN ==================== -->
+        <div id="jadwal-ulangan-tab" class="tab-content">
+          <div class="columns is-multiline">
+            <div class="column is-one-third-desktop is-full-tablet">
+              <div class="box">
+                <h2 class="title is-5 mb-4">Tambah Jadwal Ulangan</h2>
+                <div class="field"><label class="label">Siswa</label><div class="control"><div class="select is-fullwidth"><select id="siswa-jadwal-select"></select></div></div></div>
+                <div class="field"><label class="label">Tanggal</label><div class="control"><input class="input" type="date" id="tanggal-jadwal-input"></div></div>
+                <div class="field"><label class="label">Mata Pelajaran</label><div class="control"><input class="input" type="text" id="mapel-jadwal-input" placeholder="Matematika / Fisika / dll"></div></div>
+                <div class="field"><label class="label">Ket</label><div class="control"><input class="input" type="text" id="keterangan-jadwal-input"></div></div>
+                <button class="button is-info is-fullwidth" onclick="submitJadwalUlangan(this)">Simpan Jadwal</button>
+              </div>
+            </div>
+            <div class="column">
+              <div class="box">
+                <h2 class="title is-5 mb-3">Daftar Jadwal Ulangan Mendatang</h2>
+                <div class="table-container">
+                  <table class="table is-striped is-hoverable is-fullwidth" id="jadwal-ulangan-table">
+                    <thead><tr><th>Tanggal</th><th>Siswa</th><th>Mapel</th><th>Keterangan</th></tr></thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
           </div>
-          <div class="field">
-            <label class="label">Materi</label>
-            <div class="control"><input class="input" type="text" id="materi-input" placeholder="Contoh: Trigonometri"></div>
-          </div>
-          <div class="field">
-            <label class="label">Catatan Guru</label>
-            <div class="control"><textarea class="textarea" id="catatan-input" placeholder="Catatan perkembangan..."></textarea></div>
-          </div>
-          <button class="button is-primary is-fullwidth" onclick="submitLaporan(this)">Simpan Laporan</button>
         </div>
-        <div class="column is-half-desktop is-full-tablet">
-          <div class="box" style="height: 100%; max-height: 460px; overflow-y: auto;">
-            <h3 class="title is-6">Riwayat Singkat</h3>
+
+        <!-- ==================== TAB 5: NILAI SISWA ==================== -->
+        <div id="nilai-tab" class="tab-content">
+          <div class="columns is-multiline">
+            <div class="column is-one-third-desktop is-full-tablet">
+              <div class="box">
+                <h2 class="title is-5 mb-4">Input Nilai & Evaluasi</h2>
+                <div class="field"><label class="label">Pilih Jadwal Belum Dinilai</label><div class="control"><div class="select is-fullwidth"><select id="jadwal-nilai-select"><option value="">-- Pilih --</option></select></div></div></div>
+                <div id="nilai-form" style="display: none;">
+                  <div class="field"><label class="label">Skor / Nilai (0-100)</label><div class="control"><input class="input" type="number" id="nilai-input" min="0" max="100"></div></div>
+                  <button class="button is-success is-fullwidth" onclick="submitNilai(this)">Simpan Nilai</button>
+                </div>
+              </div>
+            </div>
+            <div class="column">
+              <div class="box">
+                <h2 class="title is-5 mb-3">Rekap Nilai Tersimpan</h2>
+                <div class="table-container">
+                  <table class="table is-striped is-hoverable is-fullwidth" id="rekap-nilai-siswa-table">
+                    <thead><tr><th>Tgl</th><th>Siswa</th><th>Mapel</th><th>Nilai</th></tr></thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== TAB 6: REKAP ABSENSI SISWA ==================== -->
+        <div id="rekap-absensi-tab" class="tab-content">
+          <div class="box">
+            <h2 class="title is-5 mb-4 no-print">Rekap Absensi Siswa</h2>
+            <div class="field no-print">
+              <label class="label">Pilih Siswa</label>
+              <div class="control"><div class="select is-fullwidth"><select id="rekap-absensi-siswa-select" onchange="updateRekapAbsensiDashboard()"><option value="">-- Pilih Siswa --</option></select></div></div>
+            </div>
+            <div id="rekap-absensi-box" style="display:none;" class="mt-4">
+              <h3 class="subtitle is-6 print-header-only" style="display:none;">Laporan Absensi: <span id="print-nama-absensi"></span></h3>
+              <p class="mb-2"><strong>Detail Absensi <span id="rekap-absensi-nama"></span></strong></p>
+              <div class="table-container">
+                <table class="table is-striped is-fullwidth is-narrow" id="rekap-absensi-table">
+                  <thead><tr><th>Tanggal</th><th>Status</th><th>Keterangan</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+              <p class="mt-3"><strong>Total Hadir: <span id="rekap-hadir">0</span></strong></p>
+              <p><strong>Total Tidak Hadir: <span id="rekap-tidak">0</span></strong></p>
+              <button class="button is-info is-fullwidth mt-4 no-print" onclick="window.print()"><i class="fas fa-print mr-2"></i> Cetak Rekap Absensi</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== TAB 7: CETAK LAPORAN ==================== -->
+        <div id="cetak-laporan-tab" class="tab-content">
+          <div class="box">
+            <h2 class="title is-5 mb-4 no-print">Cetak Laporan Nilai</h2>
+            <div class="columns is-multiline no-print">
+              <div class="column is-half">
+                <div class="field"><label class="label">Pilih Guru</label><div class="control"><div class="select is-fullwidth"><select id="cetak-guru-select"></select></div></div></div>
+              </div>
+              <div class="column is-half">
+                <div class="field"><label class="label">Pilih Pelajaran</label><div class="control"><div class="select is-fullwidth"><select id="cetak-mapel-select" onchange="updateCetakLaporanPreview()"><option value="">-- Pilih Pelajaran --</option></select></div></div></div>
+              </div>
+            </div>
+            <div id="cetak-preview-container" style="display:none;" class="mt-4">
+              <h3 class="subtitle is-6 print-header-only" style="display:none;">Cetak Laporan Nilai <span id="print-nama-mapel"></span></h3>
+              <p class="mb-2"><strong>Pratinjau Laporan Nilai <span id="report-mapel-nama"></span></strong></p>
+              <div class="table-container">
+                <table class="table is-striped is-fullwidth is-narrow" id="rekap-nilai-cetak-table">
+                  <thead><tr><th>Nama</th><th>Ulangan 1</th><th>Ulangan 2</th><th>Ulangan 3</th><th>Sumatif</th><th>PAS</th><th>Rata-rata</th><th>Raport</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+              <div id="persentase-remedial" class="mt-3 mb-3 has-text-danger has-text-weight-bold" style="display:none;"></div>
+              <div class="mt-4">
+                <canvas id="cetak-nilai-chart" style="max-height: 400px;"></canvas>
+              </div>
+              <div class="columns is-mobile mt-4 no-print">
+                <div class="column">
+                  <button class="button is-info is-fullwidth" onclick="window.print()"><i class="fas fa-print mr-2"></i> Cetak Laporan Nilai</button>
+                </div>
+                <div class="column">
+                  <button class="button is-success is-fullwidth" onclick="exportToExcel()"><i class="fas fa-file-excel mr-2"></i> Download Excel</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== TAB 8: MANAJEMEN SISWA ==================== -->
+        <div id="manajemen-siswa-tab" class="tab-content">
+          <div class="box">
+            <h2 class="title is-5 mb-4">Registrasi Siswa Baru & Pengaturan</h2>
+            <div class="columns is-multiline">
+              <div class="column is-4"><label class="label">Nama</label><input class="input" type="text" id="ns-nama"></div>
+              <div class="column is-4"><label class="label">Jenjang</label>
+                <div class="select is-fullwidth"><select id="ns-jenjang"><option value="SD">SD</option><option value="SMP">SMP</option><option value="SMA">SMA</option></select></div>
+              </div>
+              <div class="column is-4"><label class="label">Paket Les</label>
+                <div class="select is-fullwidth"><select id="ns-paket">
+                  <option value="3 Hari (Semua Mapel)">3 Hari (Semua Mapel)</option>
+                  <option value="2 Hari (Math & Science)">2 Hari (Math & Science)</option>
+                  <option value="2 Hari (Math & English)">2 Hari (Math & English)</option>
+                  <option value="5 Hari (Semua Mapel)">5 Hari (Semua Mapel)</option>
+                  <option value="3 Hari (Math, Science, English)">3 Hari (Math, Science, English)</option>
+                </select></div>
+              </div>
+              <div class="column is-8"><label class="label">Username Guru Pengampu (Pisahkan dg koma)</label><input class="input" type="text" id="ns-guru" placeholder="guru1, guru2"></div>
+              <div class="column is-4"><label class="label"> </label><button class="button is-primary is-fullwidth" onclick="submitNewSiswa(this)">Simpan Siswa</button></div>
+            </div>
+          </div>
+
+          <div class="box">
+            <div class="field mb-3" style="max-width: 360px;">
+              <div class="control has-icons-left">
+                <input class="input" type="text" id="search-manajemen-siswa" placeholder="Cari nama siswa / guru / paket..." oninput="renderAllSiswaTable()">
+                <span class="icon is-left"><i class="fas fa-search"></i></span>
+              </div>
+            </div>
             <div class="table-container">
-              <table class="table is-striped is-fullwidth is-size-7" id="riwayat-laporan-table">
-                <thead><tr><th>Tanggal</th><th>Siswa</th><th>Materi</th><th>Catatan Guru</th><th>Komentar Pengawas</th></tr></thead>
+              <table class="table is-striped is-hoverable is-fullwidth" id="daftar-siswa-table">
+                <thead><tr><th>Nama</th><th>Paket</th><th>Guru</th><th>Status</th><th>Aksi</th></tr></thead>
                 <tbody></tbody>
               </table>
             </div>
           </div>
         </div>
-      </div>
-    </div>
 
-    <!-- TAB 4: JADWAL ULANGAN -->
-    <div id="jadwal-ulangan-tab" class="tab-content">
-      <h2 class="title is-5">Jadwal Ulangan</h2>
-      <div class="columns is-multiline">
-        <div class="column is-one-third-desktop is-full-tablet">
-          <div class="field"><label class="label">Siswa</label><div class="control"><div class="select is-fullwidth"><select id="siswa-jadwal-select"></select></div></div></div>
-          <div class="field"><label class="label">Tanggal</label><div class="control"><input class="input" type="date" id="tanggal-jadwal-input"></div></div>
-          <div class="field"><label class="label">Mata Pelajaran</label><div class="control"><input class="input" type="text" id="mapel-jadwal-input" placeholder="Matematika / Fisika / dll"></div></div>
-          <div class="field"><label class="label">Ket</label><div class="control"><input class="input" type="text" id="keterangan-jadwal-input"></div></div>
-          <button class="button is-info is-fullwidth" onclick="submitJadwalUlangan(this)">Simpan Jadwal</button>
-        </div>
-        <div class="column">
-          <div class="table-container">
-            <table class="table is-striped is-hoverable is-fullwidth" id="jadwal-ulangan-table">
-              <thead><tr><th>Tanggal</th><th>Siswa</th><th>Mapel</th><th>Keterangan</th></tr></thead>
-              <tbody></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- TAB 5: NILAI SISWA -->
-    <div id="nilai-tab" class="tab-content">
-      <h2 class="title is-5">Input Nilai & Evaluasi</h2>
-      <div class="columns is-multiline">
-        <div class="column is-one-third-desktop is-full-tablet">
-          <div class="field"><label class="label">Pilih Jadwal Belum Dinilai</label><div class="control"><div class="select is-fullwidth"><select id="jadwal-nilai-select"><option value="">-- Pilih --</option></select></div></div></div>
-          <div id="nilai-form" style="display: none;">
-            <div class="field"><label class="label">Skor / Nilai (0-100)</label><div class="control"><input class="input" type="number" id="nilai-input" min="0" max="100"></div></div>
-            <button class="button is-success is-fullwidth" onclick="submitNilai(this)">Simpan Nilai</button>
-          </div>
-        </div>
-        <div class="column">
-          <div class="table-container">
-            <table class="table is-striped is-hoverable is-fullwidth" id="rekap-nilai-siswa-table">
-              <thead><tr><th>Tgl</th><th>Siswa</th><th>Mapel</th><th>Nilai</th></tr></thead>
-              <tbody></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- TAB 6: REKAP ABSENSI SISWA -->
-    <div id="rekap-absensi-tab" class="tab-content">
-      <h2 class="title is-5">Rekap Absensi Siswa</h2>
-      <div class="box">
-        <div class="field">
-          <label class="label">Pilih Siswa</label>
-          <div class="control"><div class="select is-fullwidth"><select id="rekap-absensi-siswa-select" onchange="updateRekapAbsensiDashboard()"><option value="">-- Pilih Siswa --</option></select></div></div>
-        </div>
-        <div id="rekap-absensi-box" style="display:none;" class="mt-4">
-          <h3 class="subtitle is-6 print-header-only" style="display:none;">Laporan Absensi: <span id="print-nama-absensi"></span></h3>
-          <p class="mb-2"><strong>Detail Absensi <span id="rekap-absensi-nama"></span></strong></p>
-          <div class="table-container">
-            <table class="table is-striped is-fullwidth is-narrow" id="rekap-absensi-table">
-              <thead><tr><th>Tanggal</th><th>Status</th><th>Keterangan</th></tr></thead>
-              <tbody></tbody>
-            </table>
-          </div>
-          <p class="mt-3"><strong>Total Hadir: <span id="rekap-hadir">0</span></strong></p>
-          <p><strong>Total Tidak Hadir: <span id="rekap-tidak">0</span></strong></p>
-          <button class="button is-info is-fullwidth mt-4" onclick="window.print()"><i class="fas fa-print mr-2"></i> Cetak Rekap Absensi</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- TAB 7: CETAK LAPORAN -->
-    <div id="cetak-laporan-tab" class="tab-content">
-      <h2 class="title is-5">Cetak Laporan Nilai</h2>
-      <div class="box">
-        <div class="columns is-multiline">
-          <div class="column is-half">
-            <div class="field"><label class="label">Pilih Guru</label><div class="control"><div class="select is-fullwidth"><select id="cetak-guru-select"></select></div></div></div>
-          </div>
-          <div class="column is-half">
-            <div class="field"><label class="label">Pilih Pelajaran</label><div class="control"><div class="select is-fullwidth"><select id="cetak-mapel-select" onchange="updateCetakLaporanPreview()"><option value="">-- Pilih Pelajaran --</option></select></div></div></div>
-          </div>
-        </div>
-        <div id="cetak-preview-container" style="display:none;" class="mt-4">
-          <h3 class="subtitle is-6 print-header-only" style="display:none;">Cetak Laporan Nilai <span id="print-nama-mapel"></span></h3>
-          <p class="mb-2"><strong>Pratinjau Laporan Nilai <span id="report-mapel-nama"></span></strong></p>
-          <div class="table-container">
-            <table class="table is-striped is-fullwidth is-narrow" id="rekap-nilai-cetak-table">
-              <thead><tr><th>Nama</th><th>Ulangan 1</th><th>Ulangan 2</th><th>Ulangan 3</th><th>Sumatif</th><th>PAS</th><th>Rata-rata</th><th>Raport</th></tr></thead>
-              <tbody></tbody>
-            </table>
-          </div>
-          <div id="persentase-remedial" class="mt-3 mb-3 has-text-danger has-text-weight-bold" style="display:none;"></div>
-          <div class="mt-4">
-            <canvas id="cetak-nilai-chart" style="max-height: 400px;"></canvas>
-          </div>
-          <div class="columns is-mobile mt-4">
-            <div class="column">
-              <button class="button is-info is-fullwidth" onclick="window.print()"><i class="fas fa-print mr-2"></i> Cetak Laporan Nilai</button>
+        <!-- ==================== TAB 9: GENERATOR SOAL (AKUN GEMINI MASING-MASING) ==================== -->
+        <div id="generator-soal-tab" class="tab-content">
+          <div class="gemini-panel-card">
+            <div class="gemini-panel-header">
+              <div>
+                <h2 class="title is-5"><i class="fas fa-wand-magic-sparkles mr-2"></i>Generator Pembuat Soal Otomatis</h2>
+                <p class="subtitle is-7">Berjalan murni memakai akun Gemini masing-masing pengguna tanpa API Key.</p>
+              </div>
+              <div class="buttons are-small mb-0">
+                <a href="https://share.gemini.google/jlyRW609ki1N" target="_blank" rel="noopener noreferrer" class="button is-white has-text-weight-semibold" style="color: #5f27cd;">
+                  <span class="icon"><i class="fas fa-up-right-from-square"></i></span>
+                  <span>Buka Tab Penuh</span>
+                </a>
+              </div>
             </div>
-            <div class="column">
-              <button class="button is-success is-fullwidth" onclick="exportToExcel()"><i class="fas fa-file-excel mr-2"></i> Download Excel</button>
+
+            <div class="gemini-panel-body">
+              <div class="gemini-live-badge"><i class="fas fa-wand-magic-sparkles"></i></div>
+              <h3 class="title is-4 mb-2">Generator Soal Gemini Siap Digunakan</h3>
+              <p class="is-size-6 has-text-grey mx-auto" style="max-width: 620px;" id="gemini-launch-status">
+                Jendela Generator Soal Gemini dibuka otomatis saat tab ini dipilih agar setiap guru, pengawas, dan pemilik bisa langsung mengunggah kisi-kisi atau contoh soal memakai akun Gemini masing-masing.
+              </p>
+
+              <div class="gemini-url-chip">
+                <i class="fas fa-link"></i>
+                <span>https://share.gemini.google/jlyRW609ki1N</span>
+              </div>
+
+              <div class="buttons is-centered mb-4">
+                <button type="button" class="button is-primary is-medium" onclick="openGeminiGeneratorWindow()">
+                  <span class="icon"><i class="fas fa-external-link-alt"></i></span>
+                  <span>Fokus / Buka Jendela Generator</span>
+                </button>
+                <a href="https://share.gemini.google/jlyRW609ki1N" target="_blank" rel="noopener noreferrer" class="button is-light is-medium">
+                  <span class="icon"><i class="fas fa-globe"></i></span>
+                  <span>Buka di Tab Baru</span>
+                </a>
+              </div>
+
+              <div class="is-flex is-justify-content-center">
+                <label class="checkbox is-size-7 has-text-grey-dark">
+                  <input type="checkbox" id="chk-auto-open-gemini" checked onchange="saveAutoOpenPref(this.checked)">
+                  Buka jendela Generator Gemini otomatis setiap kali tab <strong>Generator Soal</strong> diklik
+                </label>
+              </div>
             </div>
           </div>
         </div>
-      </div>
+
+      </main>
     </div>
-
-    <!-- TAB 8: MANAJEMEN SISWA -->
-    <div id="manajemen-siswa-tab" class="tab-content">
-      <h2 class="title is-5">Registrasi Siswa Baru & Pengaturan</h2>
-      <div class="box">
-        <div class="columns is-multiline">
-          <div class="column is-4"><label class="label">Nama</label><input class="input" type="text" id="ns-nama"></div>
-          <div class="column is-4"><label class="label">Jenjang</label>
-            <div class="select is-fullwidth"><select id="ns-jenjang"><option value="SD">SD</option><option value="SMP">SMP</option><option value="SMA">SMA</option></select></div>
-          </div>
-          <div class="column is-4"><label class="label">Paket Les</label>
-            <div class="select is-fullwidth"><select id="ns-paket">
-              <option value="3 Hari (Semua Mapel)">3 Hari (Semua Mapel)</option>
-              <option value="2 Hari (Math & Science)">2 Hari (Math & Science)</option>
-              <option value="2 Hari (Math & English)">2 Hari (Math & English)</option>
-              <option value="5 Hari (Semua Mapel)">5 Hari (Semua Mapel)</option>
-              <option value="3 Hari (Math, Science, English)">3 Hari (Math, Science, English)</option>
-            </select></div>
-          </div>
-          <div class="column is-8"><label class="label">Username Guru Pengampu (Pisahkan dg koma)</label><input class="input" type="text" id="ns-guru" placeholder="guru1, guru2"></div>
-          <div class="column is-4"><label class="label"> </label><button class="button is-primary is-fullwidth" onclick="submitNewSiswa(this)">Simpan Siswa</button></div>
-        </div>
-      </div>
-
-      <div class="field mb-3" style="max-width: 360px;">
-        <div class="control has-icons-left">
-          <input class="input" type="text" id="search-manajemen-siswa" placeholder="Cari nama siswa / guru / paket..." oninput="renderAllSiswaTable()">
-          <span class="icon is-left"><i class="fas fa-search"></i></span>
-        </div>
-      </div>
-
-      <div class="table-container mt-2">
-        <table class="table is-striped is-hoverable is-fullwidth" id="daftar-siswa-table">
-          <thead><tr><th>Nama</th><th>Paket</th><th>Guru</th><th>Status</th><th>Aksi</th></tr></thead>
-          <tbody></tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- TAB 9: GENERATOR SOAL (AKUN GEMINI MASING-MASING, TANPA API KEY) -->
-    <div id="generator-soal-tab" class="tab-content">
-      <div class="gemini-panel-card">
-        <div class="gemini-panel-header">
-          <div>
-            <h2 class="title is-5"><i class="fas fa-wand-magic-sparkles mr-2"></i>Generator Pembuat Soal Otomatis</h2>
-            <p class="subtitle is-7">Berjalan murni memakai akun Gemini masing-masing pengguna tanpa API Key.</p>
-          </div>
-          <div class="buttons are-small mb-0">
-            <a href="https://share.gemini.google/jlyRW609ki1N" target="_blank" rel="noopener noreferrer" class="button is-white has-text-weight-semibold" style="color: #5f27cd;">
-              <span class="icon"><i class="fas fa-up-right-from-square"></i></span>
-              <span>Buka Tab Penuh</span>
-            </a>
-          </div>
-        </div>
-
-        <div class="gemini-panel-body">
-          <div class="gemini-live-badge"><i class="fas fa-wand-magic-sparkles"></i></div>
-          <h3 class="title is-4 mb-2">Generator Soal Gemini Siap Digunakan</h3>
-          <p class="is-size-6 has-text-grey mx-auto" style="max-width: 620px;" id="gemini-launch-status">
-            Jendela Generator Soal Gemini dibuka otomatis saat tab ini dipilih agar setiap guru, pengawas, dan pemilik bisa langsung mengunggah kisi-kisi atau contoh soal memakai akun Gemini masing-masing.
-          </p>
-
-          <div class="gemini-url-chip">
-            <i class="fas fa-link"></i>
-            <span>https://share.gemini.google/jlyRW609ki1N</span>
-          </div>
-
-          <div class="buttons is-centered mb-4">
-            <button type="button" class="button is-primary is-medium" onclick="openGeminiGeneratorWindow()">
-              <span class="icon"><i class="fas fa-external-link-alt"></i></span>
-              <span>Fokus / Buka Jendela Generator</span>
-            </button>
-            <a href="https://share.gemini.google/jlyRW609ki1N" target="_blank" rel="noopener noreferrer" class="button is-light is-medium">
-              <span class="icon"><i class="fas fa-globe"></i></span>
-              <span>Buka di Tab Baru</span>
-            </a>
-          </div>
-
-          <div class="is-flex is-justify-content-center">
-            <label class="checkbox is-size-7 has-text-grey-dark">
-              <input type="checkbox" id="chk-auto-open-gemini" checked onchange="saveAutoOpenPref(this.checked)">
-              Buka jendela Generator Gemini otomatis setiap kali tab <strong>Generator Soal</strong> diklik
-            </label>
-          </div>
-        </div>
-      </div>
-    </div>
-
   </div>
 </div>
 
-<!-- MODAL EDIT SISWA -->
+<!-- ==================== MODAL EDIT SISWA ==================== -->
 <div id="edit-siswa-modal" class="modal">
   <div class="modal-background" onclick="closeModal('edit-siswa-modal')"></div>
   <div class="modal-card" style="border-radius: 16px; overflow: hidden;">
@@ -943,7 +1654,7 @@ body {
   </div>
 </div>
 
-<!-- MODAL PENGATURAN AKUN -->
+<!-- ==================== MODAL PENGATURAN AKUN ==================== -->
 <div id="settings-modal" class="modal">
   <div class="modal-background" onclick="closeModal('settings-modal')"></div>
   <div class="modal-card" style="border-radius: 16px; overflow: hidden;">
@@ -955,12 +1666,53 @@ body {
       </div>
       <div class="field">
         <label class="label">Password Baru (Kosongi jika tidak diubah)</label>
-        <div class="control"><input class="input" type="password" id="setting-pass" placeholder="***"></div>
+        <div class="control has-icons-left password-wrap">
+          <input class="input" type="password" id="setting-pass" placeholder="Masukkan password baru">
+          <span class="icon is-small is-left"><i class="fas fa-lock"></i></span>
+          <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('setting-pass', this)" aria-label="Tampilkan atau sembunyikan password baru" title="Lihat / Sembunyikan Password">
+            <i class="fas fa-eye"></i>
+          </button>
+        </div>
       </div>
     </section>
     <footer class="modal-card-foot">
       <button class="button is-success" onclick="saveSettings(this)">Simpan Perubahan</button>
       <button class="button" onclick="closeModal('settings-modal')">Batal</button>
+    </footer>
+  </div>
+</div>
+
+<!-- ==================== MODAL NOTIFIKASI ==================== -->
+<div id="notif-modal" class="modal">
+  <div class="modal-background" onclick="closeModal('notif-modal')"></div>
+  <div class="modal-card" style="border-radius: 16px; overflow: hidden;">
+    <header class="modal-card-head">
+      <p class="modal-card-title is-size-5 has-text-weight-bold"><i class="fas fa-bell mr-2 has-text-link"></i>Notifikasi Akademik</p>
+      <button class="delete" aria-label="close" onclick="closeModal('notif-modal')"></button>
+    </header>
+    <section class="modal-card-body" id="notif-modal-body"></section>
+    <footer class="modal-card-foot">
+      <button class="button is-primary" onclick="closeModal('notif-modal')">Tutup</button>
+    </footer>
+  </div>
+</div>
+
+<!-- ==================== MODAL BANTUAN ==================== -->
+<div id="help-modal" class="modal">
+  <div class="modal-background" onclick="closeModal('help-modal')"></div>
+  <div class="modal-card" style="border-radius: 16px; overflow: hidden;">
+    <header class="modal-card-head">
+      <p class="modal-card-title is-size-5 has-text-weight-bold"><i class="fas fa-question-circle mr-2 has-text-link"></i>Panduan Singkat</p>
+      <button class="delete" aria-label="close" onclick="closeModal('help-modal')"></button>
+    </header>
+    <section class="modal-card-body is-size-7">
+      <p class="mb-2"><strong>1. Kehadiran:</strong> Siswa dengan ulangan besok ditandai warna merah, dan ulangan lusa berwarna biru.</p>
+      <p class="mb-2"><strong>2. Laporan Belajar:</strong> Hanya menampilkan siswa yang sudah tercatat hadir hari ini. Pengawas dan Pemilik dapat menambahkan komentar langsung di tabel riwayat.</p>
+      <p class="mb-2"><strong>3. Generator Soal:</strong> Klik banner ungu di Dasbor atau tab Generator Soal untuk membuka Gemini menggunakan akun Google masing-masing tanpa API Key.</p>
+      <p class="mb-0"><strong>4. Sinkronisasi Data:</strong> Data diperbarui otomatis di latar belakang, atau klik ikon panah putar di pojok kanan atas untuk menyinkronkan seketika.</p>
+    </section>
+    <footer class="modal-card-foot">
+      <button class="button is-primary" onclick="closeModal('help-modal')">Mengerti</button>
     </footer>
   </div>
 </div>
@@ -981,9 +1733,47 @@ var geminiPopupWin = null;
 
 let chartMingguan, chartBulanan, cetakNilaiChart;
 
+const TAB_META = {
+  'dashboard-tab': { title: 'Informasi Paket Les & Analitik', sub: 'Pantau performa dan analitik paket pembelajaran secara menyeluruh.', icon: 'fa-chart-column' },
+  'kehadiran-tab': { title: 'Kehadiran Siswa', sub: 'Catat absensi harian dan pantau jadwal ulangan siswa terdekat.', icon: 'fa-user-check' },
+  'laporan-tab': { title: 'Laporan Belajar', sub: 'Input materi pembelajaran dan catatan perkembangan siswa.', icon: 'fa-book-open' },
+  'jadwal-ulangan-tab': { title: 'Jadwal Ulangan', sub: 'Kelola agenda ulangan harian, PTS, dan PAS siswa.', icon: 'fa-calendar-alt' },
+  'nilai-tab': { title: 'Nilai Siswa', sub: 'Masukkan skor evaluasi ulangan dan lihat riwayat nilai.', icon: 'fa-trophy' },
+  'rekap-absensi-tab': { title: 'Rekap Absensi Siswa', sub: 'Lihat dan cetak riwayat kehadiran per siswa.', icon: 'fa-list-check' },
+  'cetak-laporan-tab': { title: 'Cetak Laporan Nilai', sub: 'Pratinjau raport nilai per mapel, cetak PDF, atau ekspor Excel.', icon: 'fa-print' },
+  'manajemen-siswa-tab': { title: 'Manajemen Siswa', sub: 'Registrasi siswa baru, ubah paket les, dan atur status aktif.', icon: 'fa-users-cog' },
+  'generator-soal-tab': { title: 'Generator Pembuat Soal (Gemini)', sub: 'Buat soal dari kisi-kisi atau file contoh memakai akun Gemini masing-masing.', icon: 'fa-wand-magic-sparkles' }
+};
+
+const QUICK_MENU_ITEMS = [
+  { label: 'Dasbor & Analitik', tab: 'dashboard-tab', icon: 'fa-chart-pie' },
+  { label: 'Kehadiran Siswa (Cek Absensi)', tab: 'kehadiran-tab', icon: 'fa-user-check' },
+  { label: 'Laporan Belajar', tab: 'laporan-tab', icon: 'fa-book-open' },
+  { label: 'Jadwal Ulangan', tab: 'jadwal-ulangan-tab', icon: 'fa-calendar-alt' },
+  { label: 'Input Nilai Siswa', tab: 'nilai-tab', icon: 'fa-trophy' },
+  { label: 'Rekap Absensi Siswa', tab: 'rekap-absensi-tab', icon: 'fa-list-check' },
+  { label: 'Cetak Laporan Nilai / Excel', tab: 'cetak-laporan-tab', icon: 'fa-print' },
+  { label: 'Manajemen Siswa (Data Master)', tab: 'manajemen-siswa-tab', icon: 'fa-users-cog' },
+  { label: 'Generator Soal Gemini', tab: 'generator-soal-tab', icon: 'fa-wand-magic-sparkles' },
+  { label: 'Pengaturan Akun & Password', action: 'settings', icon: 'fa-cog' }
+];
+
 const notify = (msg, icon = 'success') => {
   Swal.fire({ text: msg, icon: icon, toast: true, position: 'top-end', showConfirmButton: false, timer: 3000, timerProgressBar: true });
 };
+
+// --- TANDA MATA PASSWORD ---
+function togglePasswordVisibility(inputId, btn) {
+  const input = document.getElementById(inputId);
+  if (!input) return;
+  const isPass = input.type === 'password';
+  input.type = isPass ? 'text' : 'password';
+  const icon = btn.querySelector('i');
+  if (icon) {
+    icon.classList.toggle('fa-eye', !isPass);
+    icon.classList.toggle('fa-eye-slash', isPass);
+  }
+}
 
 function isAdminOrSupervisor(user) {
   if (!user || !user.role) return false;
@@ -1013,7 +1803,7 @@ function formatTanggalID(dateInput) {
   return d.toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric' });
 }
 
-// Anti syntax-error saat copy-paste (tanpa literal entitas HTML di dalam JS)
+// Anti syntax-error saat copy-paste
 function escapeHtml(str) {
   const s = String(str === null || str === undefined ? '' : str);
   const amp = String.fromCharCode(38);
@@ -1025,6 +1815,164 @@ function escapeHtml(str) {
     .replace(/'/g, amp + '#39;');
 }
 
+// --- SIDEBAR, SEARCH, NOTIFIKASI & NAVIGASI ---
+function toggleSidebar(open) {
+  const sb = document.getElementById('app-sidebar');
+  const bd = document.getElementById('sidebar-backdrop');
+  if (!sb || !bd) return;
+  if (open) {
+    sb.classList.add('is-open');
+    bd.classList.add('is-show');
+  } else {
+    sb.classList.remove('is-open');
+    bd.classList.remove('is-show');
+  }
+}
+
+function toggleSideGroup(groupId) {
+  const grp = document.getElementById(groupId);
+  if (grp) grp.classList.toggle('is-open');
+}
+
+function scrollPillTabs() {
+  const scroller = document.getElementById('pill-tabs-scroll');
+  if (scroller) scroller.scrollBy({ left: 240, behavior: 'smooth' });
+}
+
+function switchTab(targetId) {
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('is-active'));
+  const targetEl = document.getElementById(targetId);
+  if (targetEl) targetEl.classList.add('is-active');
+
+  document.querySelectorAll('.pill-tab-btn').forEach(btn => {
+    btn.classList.toggle('is-active', btn.dataset.target === targetId);
+  });
+
+  document.querySelectorAll('[data-side-target]').forEach(btn => {
+    const match = btn.dataset.sideTarget === targetId;
+    btn.classList.toggle('is-active', match);
+    if (match) {
+      const parentGroup = btn.closest('.side-group');
+      if (parentGroup) parentGroup.classList.add('is-open');
+    }
+  });
+
+  const meta = TAB_META[targetId] || TAB_META['dashboard-tab'];
+  const titleEl = document.getElementById('page-head-title');
+  const subEl = document.getElementById('page-head-sub');
+  const iconEl = document.getElementById('page-head-icon-el');
+  if (titleEl) titleEl.textContent = meta.title;
+  if (subEl) subEl.textContent = meta.sub;
+  if (iconEl) iconEl.className = 'fas ' + meta.icon;
+
+  toggleSidebar(false);
+
+  if (targetId === 'generator-soal-tab') {
+    if (isAutoOpenEnabled()) openGeminiGeneratorWindow();
+    return;
+  }
+  renderActiveTab(targetId);
+}
+
+function handleGlobalSearch(query) {
+  const dd = document.getElementById('global-search-dropdown');
+  if (!dd) return;
+  const q = (query || '').trim().toLowerCase();
+  if (!q) {
+    dd.classList.remove('is-open');
+    dd.innerHTML = '';
+    return;
+  }
+  const matches = QUICK_MENU_ITEMS.filter(item => item.label.toLowerCase().includes(q));
+  if (matches.length === 0) {
+    dd.innerHTML = '<div class="p-2 is-size-7 has-text-grey has-text-centered">Menu tidak ditemukan</div>';
+  } else {
+    dd.innerHTML = matches.map(m => {
+      const actionAttr = m.tab ? `selectSearchMenu('tab','${m.tab}')` : `selectSearchMenu('action','${m.action}')`;
+      return `<button type="button" class="search-result-item" onclick="${actionAttr}"><i class="fas ${m.icon}" style="width:18px;color:#6658f5;"></i><span>${escapeHtml(m.label)}</span></button>`;
+    }).join('');
+  }
+  dd.classList.add('is-open');
+}
+
+function selectSearchMenu(type, value) {
+  const inp = document.getElementById('global-menu-search');
+  const dd = document.getElementById('global-search-dropdown');
+  if (inp) inp.value = '';
+  if (dd) dd.classList.remove('is-open');
+  if (type === 'tab') switchTab(value);
+  else if (value === 'settings') openSettings();
+}
+
+function updateNotificationBadge() {
+  if (!appData || !appData.allNilaiData) return;
+  const aktifSiswa = filteredSiswa.filter(s => s.status === 'Aktif');
+  const activeIds = new Set(aktifSiswa.map(s => String(s.id)));
+  const todayKey = getOffsetDateKey(0);
+  const tmKey = getOffsetDateKey(1);
+  const lusaKey = getOffsetDateKey(2);
+
+  const urgentExams = appData.allNilaiData.slice(1).filter(n => {
+    if (n[5] !== '' || !activeIds.has(String(n[2]))) return false;
+    const dKey = toLocalDateKey(n[1]);
+    return dKey === todayKey || dKey === tmKey || dKey === lusaKey;
+  });
+
+  const lowAtt = [];
+  aktifSiswa.forEach(s => {
+    const atts = appData.allKehadiranData.slice(1).filter(r => String(r[2]) === String(s.id));
+    if (atts.length > 0) {
+      const hadir = atts.filter(r => r[5] === 'Datang').length;
+      const pct = (hadir / atts.length) * 100;
+      if (pct < 70) lowAtt.push({ nama: s.nama, paket: s.paket, pct: Math.round(pct) });
+    }
+  });
+
+  const totalNotif = urgentExams.length + lowAtt.length;
+  const badge = document.getElementById('notif-count-badge');
+  if (badge) {
+    badge.textContent = totalNotif > 99 ? '99+' : String(totalNotif);
+    badge.classList.toggle('has-count', totalNotif > 0);
+  }
+
+  window.__meNotifCache = { urgentExams, lowAtt };
+}
+
+function openNotifModal() {
+  const cache = window.__meNotifCache || { urgentExams: [], lowAtt: [] };
+  const body = document.getElementById('notif-modal-body');
+  let html = '';
+
+  html += '<h4 class="title is-6 mb-2"><i class="fas fa-calendar-day mr-1 has-text-danger"></i>Ulangan 3 Hari Ke Depan</h4>';
+  if (cache.urgentExams.length === 0) {
+    html += '<p class="is-size-7 has-text-grey mb-4">Tidak ada jadwal ulangan mendesak dalam 3 hari ini.</p>';
+  } else {
+    html += '<ul class="mb-4" style="list-style:disc;padding-left:18px;">';
+    cache.urgentExams.forEach(u => {
+      html += `<li class="is-size-7 mb-1"><strong>${escapeHtml(u[3])}</strong> - ${escapeHtml(u[4])} (${formatTanggalID(u[1])})</li>`;
+    });
+    html += '</ul>';
+  }
+
+  html += '<h4 class="title is-6 mb-2"><i class="fas fa-exclamation-triangle mr-1 has-text-warning"></i>Kehadiran di Bawah 70%</h4>';
+  if (cache.lowAtt.length === 0) {
+    html += '<p class="is-size-7 has-text-success">Semua siswa aktif memiliki tingkat kehadiran baik.</p>';
+  } else {
+    html += '<ul style="list-style:disc;padding-left:18px;">';
+    cache.lowAtt.forEach(s => {
+      html += `<li class="is-size-7 mb-1"><strong>${escapeHtml(s.nama)}</strong> (${escapeHtml(s.paket)}) - <span class="has-text-danger has-text-weight-bold">${s.pct}%</span></li>`;
+    });
+    html += '</ul>';
+  }
+
+  body.innerHTML = html;
+  document.getElementById('notif-modal').classList.add('is-active');
+}
+
+function openHelpModal() {
+  document.getElementById('help-modal').classList.add('is-active');
+}
+
 function setSyncStatus(syncing, customLabel) {
   const pill = document.getElementById('sync-status-pill');
   const txt = document.getElementById('sync-status-text');
@@ -1032,13 +1980,13 @@ function setSyncStatus(syncing, customLabel) {
   if (!pill || !txt) return;
   if (syncing) {
     pill.classList.add('is-syncing');
-    txt.textContent = customLabel || 'Menyinkronkan...';
-    if (btn) btn.classList.add('is-loading');
+    txt.textContent = customLabel || 'Sinkron...';
+    if (btn) btn.querySelector('i').classList.add('fa-spin');
   } else {
     pill.classList.remove('is-syncing');
     const nowTime = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
     txt.textContent = customLabel || `Update ${nowTime}`;
-    if (btn) btn.classList.remove('is-loading');
+    if (btn) btn.querySelector('i').classList.remove('fa-spin');
   }
 }
 
@@ -1115,6 +2063,13 @@ document.addEventListener('DOMContentLoaded', function() {
   const chkAuto = document.getElementById('chk-auto-open-gemini');
   if (chkAuto) chkAuto.checked = isAutoOpenEnabled();
 
+  document.addEventListener('click', function(e) {
+    if (!e.target.closest('.topbar-search-wrap')) {
+      const dd = document.getElementById('global-search-dropdown');
+      if (dd) dd.classList.remove('is-open');
+    }
+  });
+
   // Auto-restore sesi & render instan dari cache lokal
   const sessionStr = localStorage.getItem('bi_session');
   if (sessionStr) {
@@ -1131,23 +2086,6 @@ document.addEventListener('DOMContentLoaded', function() {
       localStorage.removeItem('bi_session');
     }
   }
-
-  document.querySelectorAll('.tabs li').forEach(el => {
-    el.addEventListener('click', () => {
-      document.querySelector('.tabs li.is-active').classList.remove('is-active');
-      el.classList.add('is-active');
-      const targetId = el.dataset.target;
-      const target = document.getElementById(targetId);
-      document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('is-active'));
-      target.classList.add('is-active');
-
-      if (targetId === 'generator-soal-tab') {
-        if (isAutoOpenEnabled()) openGeminiGeneratorWindow();
-        return;
-      }
-      renderActiveTab(targetId);
-    });
-  });
 
   document.getElementById('cetak-guru-select').addEventListener('change', () => {
     populateMapelByGuru(document.getElementById('cetak-guru-select').value);
@@ -1252,7 +2190,7 @@ function applyAppData(data, initialRender = false) {
   document.getElementById('user-info').textContent = currentUser.nama;
   document.getElementById('user-role').textContent = currentUser.role;
 
-  const fallbackAvatar = 'https://ui-avatars.com/api/?name=' + encodeURIComponent(currentUser.nama || 'User') + '&background=6c5ce7&color=fff';
+  const fallbackAvatar = 'https://ui-avatars.com/api/?name=' + encodeURIComponent(currentUser.nama || 'User') + '&background=6658f5&color=fff&bold=true';
   const fotoEl = document.getElementById('user-foto');
   fotoEl.onerror = function() { this.onerror = null; this.src = fallbackAvatar; };
   fotoEl.src = currentUser.foto || fallbackAvatar;
@@ -1262,8 +2200,9 @@ function applyAppData(data, initialRender = false) {
     startRealtimeSync();
   }
 
-  const activeLi = document.querySelector('.tabs li.is-active');
-  const activeTab = activeLi ? activeLi.dataset.target : 'dashboard-tab';
+  updateNotificationBadge();
+  const activeBtn = document.querySelector('.pill-tab-btn.is-active');
+  const activeTab = activeBtn ? activeBtn.dataset.target : 'dashboard-tab';
   renderActiveTab(activeTab);
   setSyncStatus(false);
 }
@@ -1347,17 +2286,19 @@ function renderDashboardPaket() {
     ? (nilaiTersimpan.reduce((a, b) => a + b, 0) / nilaiTersimpan.length).toFixed(1)
     : '-';
 
-  document.getElementById('kpi-total-siswa').textContent = aktifSiswa.length;
-  document.getElementById('kpi-hadir-hari-ini').textContent = hadirTodayIds.size;
-  document.getElementById('kpi-hadir-pct').textContent = `${pctHadirToday}% dari siswa aktif`;
-  document.getElementById('kpi-ulangan-dekat').textContent = ulanganDekatCount;
-  document.getElementById('kpi-rata-nilai').textContent = avgNilai;
-
   const paketDist = {};
   aktifSiswa.forEach(s => { paketDist[s.paket] = (paketDist[s.paket] || 0) + 1; });
+  const paketKeys = Object.keys(paketDist);
+
+  document.getElementById('kpi-total-siswa').textContent = aktifSiswa.length;
+  document.getElementById('kpi-hadir-hari-ini').textContent = hadirTodayIds.size;
+  document.getElementById('kpi-hadir-pct').textContent = `${pctHadirToday}% dari total siswa`;
+  document.getElementById('kpi-ulangan-dekat').textContent = ulanganDekatCount;
+  document.getElementById('kpi-rata-nilai-sub').textContent = `Rata-rata nilai: ${avgNilai}`;
+  document.getElementById('kpi-jumlah-paket').textContent = paketKeys.length;
+
   const tbDist = document.querySelector('#tabel-distribusi-paket tbody');
   tbDist.innerHTML = '';
-  const paketKeys = Object.keys(paketDist);
   if (paketKeys.length === 0) {
     tbDist.innerHTML = '<tr><td colspan="2" class="has-text-centered has-text-grey">Belum ada data siswa aktif</td></tr>';
   } else {
@@ -1368,9 +2309,14 @@ function renderDashboardPaket() {
 
   const hData = appData.allKehadiranData.slice(1).filter(k => k[5] === 'Datang');
   const now = new Date();
-  const d7 = new Date(now); d7.setDate(now.getDate() - 7);
-  const m = now.getMonth();
-  const y = now.getFullYear();
+  const rangeDays = parseInt(document.getElementById('chart-mingguan-range')?.value || '7', 10);
+  const startDay = new Date(now);
+  startDay.setDate(now.getDate() - rangeDays);
+
+  const monthMode = document.getElementById('chart-bulanan-range')?.value || 'month';
+  const curMonth = now.getMonth();
+  const curYear = now.getFullYear();
+
   const aggMinggu = {};
   const aggBulan = {};
   paketKeys.forEach(p => { aggMinggu[p] = 0; aggBulan[p] = 0; });
@@ -1379,12 +2325,17 @@ function renderDashboardPaket() {
     const d = new Date(row[1]);
     const s = aktifSiswa.find(x => String(x.id) === String(row[2]));
     if (!s || isNaN(d.getTime())) return;
-    if (d >= d7) aggMinggu[s.paket] = (aggMinggu[s.paket] || 0) + 1;
-    if (d.getMonth() === m && d.getFullYear() === y) aggBulan[s.paket] = (aggBulan[s.paket] || 0) + 1;
+    if (d >= startDay) aggMinggu[s.paket] = (aggMinggu[s.paket] || 0) + 1;
+    if (monthMode === 'month') {
+      if (d.getMonth() === curMonth && d.getFullYear() === curYear) aggBulan[s.paket] = (aggBulan[s.paket] || 0) + 1;
+    } else {
+      const yearAgo = new Date(curYear, curMonth - 11, 1);
+      if (d >= yearAgo) aggBulan[s.paket] = (aggBulan[s.paket] || 0) + 1;
+    }
   });
 
-  drawChart('chart-mingguan', Object.keys(aggMinggu), Object.values(aggMinggu), 'rgba(72, 199, 142, 0.78)');
-  drawChart('chart-bulanan', Object.keys(aggBulan), Object.values(aggBulan), 'rgba(108, 92, 231, 0.78)');
+  drawChart('chart-mingguan', Object.keys(aggMinggu), Object.values(aggMinggu), 'rgba(72, 199, 142, 0.82)');
+  drawChart('chart-bulanan', Object.keys(aggBulan), Object.values(aggBulan), 'rgba(102, 88, 245, 0.82)');
 
   const tbPeringatan = document.querySelector('#tabel-peringatan-kehadiran tbody');
   tbPeringatan.innerHTML = '';
@@ -1417,12 +2368,15 @@ function drawChart(canvasId, labels, data, color) {
     type: 'bar',
     data: {
       labels: labels,
-      datasets: [{ label: 'Total Kehadiran', data: data, backgroundColor: color, borderRadius: 8 }]
+      datasets: [{ label: 'Total Kehadiran', data: data, backgroundColor: color, borderRadius: 10, maxBarThickness: 44 }]
     },
     options: {
       responsive: true,
       plugins: { legend: { display: false } },
-      scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+      scales: {
+        x: { grid: { display: false } },
+        y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: 'rgba(102, 88, 245, 0.07)' } }
+      }
     }
   });
 }
@@ -1564,6 +2518,7 @@ async function submitKehadiran(id, nama, jenjang, btn) {
     notify(res.message);
     appData.allKehadiranData.push(res.newRow);
     saveLocalCache(currentUser.username, appData);
+    updateNotificationBadge();
     updateKehadiranUI();
   } catch (e) {
     notify(e.message, 'error');
@@ -1658,6 +2613,7 @@ async function submitJadwalUlangan(btn) {
     notify(res.message);
     appData.allNilaiData.push(res.newRow);
     saveLocalCache(currentUser.username, appData);
+    updateNotificationBadge();
     renderJadwalUlangan();
     document.getElementById('siswa-jadwal-select').value = '';
     document.getElementById('tanggal-jadwal-input').value = '';
@@ -1713,6 +2669,7 @@ async function submitNilai(btn) {
     const idx = appData.allNilaiData.findIndex(r => String(r[0]) === String(id));
     if (idx > -1) appData.allNilaiData[idx] = res.newRow;
     saveLocalCache(currentUser.username, appData);
+    updateNotificationBadge();
     renderNilaiTab();
     if (document.getElementById('cetak-guru-select').value && document.getElementById('cetak-mapel-select').value) {
       updateCetakLaporanPreview();
@@ -1976,7 +2933,7 @@ function updateCetakLaporanPreview() {
     type: 'bar',
     data: {
       labels: labels,
-      datasets: [{ label: 'Rata-rata Nilai', data: chartData, backgroundColor: 'rgba(108, 92, 231, 0.55)', borderColor: 'rgba(108, 92, 231, 1)', borderWidth: 1, borderRadius: 6 }]
+      datasets: [{ label: 'Rata-rata Nilai', data: chartData, backgroundColor: 'rgba(102, 88, 245, 0.58)', borderColor: 'rgba(102, 88, 245, 1)', borderWidth: 1, borderRadius: 6 }]
     },
     options: {
       responsive: true,
